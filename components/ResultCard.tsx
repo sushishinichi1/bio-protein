@@ -25,6 +25,15 @@ export function ResultCard({ result }: ResultCardProps) {
         <StatBlock label="Remainder Bases" value={result.remainderBases} />
       </div>
 
+      {result.fastaTitle ? (
+        <section className="mb-4 rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2">
+          <h2 className="text-sm text-neutral-400">FASTA Title</h2>
+          <p className="mt-1 break-words text-sm font-medium text-neutral-100">
+            {result.fastaTitle}
+          </p>
+        </section>
+      ) : null}
+
       {result.removedCount > 0 ? (
         <p className="mb-4 rounded-md border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-sm text-amber-200">
           Warning: removed {result.removedCount} non-DNA character

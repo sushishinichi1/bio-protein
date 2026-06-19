@@ -10,6 +10,7 @@ export type DnaAnalysis = {
   codonView: string;
   codons: string[];
   dna: string;
+  fastaTitle: string;
   formattedDna: string;
   gcContent: string;
   length: number;
@@ -19,6 +20,11 @@ export type DnaAnalysis = {
   remainderBases: number;
   removedCount: number;
   rna: string;
+};
+
+export type ParsedFastaInput = {
+  sequence: string;
+  title: string;
 };
 
 export function formatSequence(sequence: string) {
@@ -43,8 +49,34 @@ export function translateDna(dna: string) {
   return protein;
 }
 
+export function parseFastaInput(input: string): ParsedFastaInput {
+  const lines = input.split(/\r?\n/);
+  let title = "";
+  const sequenceLines: string[] = [];
+
+  for (const line of lines) {
+    const trimmedLine = line.trim();
+
+    if (trimmedLine.startsWith(">")) {
+      if (!title) {
+        title = trimmedLine.slice(1).trim();
+      }
+
+      continue;
+    }
+
+    sequenceLines.push(trimmedLine);
+  }
+
+  return {
+    sequence: title ? sequenceLines.join("") : input,
+    title,
+  };
+}
+
 export function analyzeDna(input: string): DnaAnalysis {
-  const compact = input.toUpperCase().replace(/\s/g, "");
+  const parsedInput = parseFastaInput(input);
+  const compact = parsedInput.sequence.toUpperCase().replace(/\s/g, "");
   const dna = compact.replace(/[^ATGC]/g, "");
   const codons = splitCodons(dna);
   const remainderBases = getRemainderBases(dna);
@@ -57,6 +89,7 @@ export function analyzeDna(input: string): DnaAnalysis {
     codonView: codons.join(" "),
     codons,
     dna,
+    fastaTitle: parsedInput.title,
     formattedDna: formatSequence(dna),
     gcContent,
     length: dna.length,
