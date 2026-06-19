@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { DnaInputCard } from "../components/DnaInputCard";
 import { ResultCard } from "../components/ResultCard";
@@ -14,10 +15,16 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-neutral-950 px-3 py-3 text-neutral-100 sm:px-5 sm:py-5">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-3">
-        <header>
+        <header className="flex items-center justify-between gap-3">
           <h1 className="text-xl font-semibold text-white sm:text-2xl">
-            Bio Protein Card v6
+            Bio Protein Card v6.1
           </h1>
+          <Link
+            className="shrink-0 text-xs font-medium text-emerald-300 transition hover:text-emerald-200 sm:text-sm"
+            href="/uniprot"
+          >
+            UniProt Search
+          </Link>
         </header>
 
         <section className="grid gap-3 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:gap-4">
