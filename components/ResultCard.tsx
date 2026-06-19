@@ -2,6 +2,7 @@ import { AminoAcidFrequency } from "@/components/AminoAcidFrequency";
 import { AminoAcidInfo } from "@/components/AminoAcidInfo";
 import { OrfInfo } from "@/components/OrfInfo";
 import { ProteinView } from "@/components/ProteinView";
+import { ReadingFrames } from "@/components/ReadingFrames";
 import { SequenceBlock } from "@/components/SequenceBlock";
 import type { DnaAnalysis } from "@/lib/dna";
 
@@ -36,6 +37,7 @@ export function ResultCard({ result }: ResultCardProps) {
         <SequenceBlock label="RNA" value={result.rna} />
         <SequenceBlock label="翻訳されたタンパク質" value={result.protein} highlight />
         <OrfInfo dna={result.dna} />
+        <ReadingFrames dna={result.dna} />
         <AminoAcidFrequency entries={result.aminoAcidFrequency} />
         <AminoAcidInfo protein={result.protein} />
         <ProteinView entries={result.proteinView} />
