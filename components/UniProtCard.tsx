@@ -31,18 +31,18 @@ export function UniProtCard({ entry }: UniProtCardProps) {
 
       <article className="rounded-lg border border-neutral-800 bg-neutral-900 p-3 shadow-2xl shadow-black/30">
         <h2 className="mb-2 text-sm font-semibold text-neutral-100">外部リンク</h2>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-nowrap gap-1 overflow-x-auto">
           <ExternalLink
             href={`https://www.uniprot.org/uniprotkb/${entry.accession}/entry`}
-            label="UniProt"
+            label="UniProt（配列・機能）"
           />
           <ExternalLink
             href={`https://alphafold.ebi.ac.uk/entry/${entry.accession}`}
-            label="AlphaFold DB"
+            label="AlphaFold DB（AI予測構造）"
           />
           <ExternalLink
             href={`https://www.rcsb.org/search?query=${entry.accession}`}
-            label="PDB Search"
+            label="PDB Search（実験構造）"
           />
         </div>
       </article>
@@ -80,7 +80,7 @@ function UniProtItem({ label, mono = false, value }: { label: string; mono?: boo
 function ExternalLink({ href, label }: { href: string; label: string }) {
   return (
     <a
-      className="rounded-md border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-xs font-medium text-emerald-100 transition hover:border-emerald-300 hover:bg-emerald-400/20"
+      className="whitespace-nowrap rounded-md border border-emerald-400/30 bg-emerald-400/10 px-2 py-1 text-[11px] font-medium text-emerald-100 transition hover:border-emerald-300 hover:bg-emerald-400/20"
       href={href}
       rel="noreferrer"
       target="_blank"
