@@ -17,7 +17,7 @@ export default function Home() {
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-3">
         <header className="flex items-center justify-between gap-3">
           <h1 className="text-xl font-semibold text-white sm:text-2xl">
-            Bio Protein Card v6.1
+            Bio Protein Card v7
           </h1>
           <Link
             className="shrink-0 text-xs font-medium text-emerald-300 transition hover:text-emerald-200 sm:text-sm"

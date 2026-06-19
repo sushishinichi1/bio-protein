@@ -28,6 +28,24 @@ export function UniProtCard({ entry }: UniProtCardProps) {
           {entry.functionText}
         </p>
       </article>
+
+      <article className="rounded-lg border border-neutral-800 bg-neutral-900 p-3 shadow-2xl shadow-black/30">
+        <h2 className="mb-2 text-sm font-semibold text-neutral-100">外部リンク</h2>
+        <div className="flex flex-wrap gap-1.5">
+          <ExternalLink
+            href={`https://www.uniprot.org/uniprotkb/${entry.accession}/entry`}
+            label="UniProt"
+          />
+          <ExternalLink
+            href={`https://alphafold.ebi.ac.uk/entry/${entry.accession}`}
+            label="AlphaFold DB"
+          />
+          <ExternalLink
+            href={`https://www.rcsb.org/search?query=${entry.accession}`}
+            label="PDB Search"
+          />
+        </div>
+      </article>
     </div>
   );
 }
@@ -56,5 +74,18 @@ function UniProtItem({ label, mono = false, value }: { label: string; mono?: boo
         {value}
       </dd>
     </div>
+  );
+}
+
+function ExternalLink({ href, label }: { href: string; label: string }) {
+  return (
+    <a
+      className="rounded-md border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-xs font-medium text-emerald-100 transition hover:border-emerald-300 hover:bg-emerald-400/20"
+      href={href}
+      rel="noreferrer"
+      target="_blank"
+    >
+      {label}
+    </a>
   );
 }
