@@ -7,23 +7,31 @@ type ProteinViewProps = {
 export function ProteinView({ entries }: ProteinViewProps) {
   return (
     <section>
-      <h2 className="mb-2 text-sm font-medium text-neutral-300">コドンとアミノ酸の対応</h2>
+      <h2 className="mb-1.5 text-xs font-medium text-neutral-300 sm:text-sm">
+        コドンとアミノ酸の対応
+      </h2>
       {entries.length > 0 ? (
-        <ol className="flex flex-wrap gap-2 rounded-md border border-emerald-400/30 bg-emerald-400/10 p-3">
+        <div className="flex flex-wrap gap-1.5 rounded-md border border-emerald-400/30 bg-emerald-400/10 p-2">
           {entries.map((entry, index) => (
-            <li
-              className="min-w-14 rounded border border-emerald-300/20 bg-neutral-950/80 px-2 py-2 text-center"
+            <div
+              className="flex items-center gap-1.5 whitespace-nowrap rounded border border-emerald-300/20 bg-neutral-950/80 px-2 py-1 text-xs sm:text-sm"
               key={`${entry.codon}-${index}`}
             >
-              <p className="font-mono text-lg font-semibold leading-5 text-emerald-100">
+              <span className="font-mono font-semibold text-neutral-100">{entry.codon}</span>
+              <span className="text-neutral-500">→</span>
+              <span className="font-mono font-semibold text-emerald-100">
                 {entry.aminoAcid}
-              </p>
-              <p className="mt-1 font-mono text-xs leading-4 text-neutral-400">{entry.codon}</p>
-            </li>
+              </span>
+              {entry.aminoAcid === "*" ? (
+                <span className="rounded bg-neutral-800 px-1.5 py-0.5 text-[11px] text-neutral-300">
+                  終止
+                </span>
+              ) : null}
+            </div>
           ))}
-        </ol>
+        </div>
       ) : (
-        <p className="min-h-12 rounded-md border border-emerald-400/30 bg-emerald-400/10 p-3 font-mono text-sm leading-6 text-emerald-100">
+        <p className="min-h-10 rounded-md border border-emerald-400/30 bg-emerald-400/10 p-2.5 text-xs leading-5 text-emerald-100 sm:text-sm">
           有効な配列がありません
         </p>
       )}

@@ -1,4 +1,5 @@
 import { CODON_TABLE } from "@/lib/codonTable";
+import { countAminoAcids, type AminoAcidCount } from "@/lib/protein";
 
 export type ProteinEntry = {
   aminoAcid: string;
@@ -6,6 +7,7 @@ export type ProteinEntry = {
 };
 
 export type DnaAnalysis = {
+  aminoAcidFrequency: AminoAcidCount[];
   codonCount: number;
   codonView: string;
   codons: string[];
@@ -83,8 +85,10 @@ export function analyzeDna(input: string): DnaAnalysis {
   const removedCount = compact.length - dna.length;
   const gcCount = (dna.match(/[GC]/g) ?? []).length;
   const gcContent = dna.length === 0 ? "0.0" : ((gcCount / dna.length) * 100).toFixed(1);
+  const protein = translateDna(dna);
 
   return {
+    aminoAcidFrequency: countAminoAcids(protein),
     codonCount: Math.floor(dna.length / 3),
     codonView: codons.join(" "),
     codons,
@@ -93,7 +97,7 @@ export function analyzeDna(input: string): DnaAnalysis {
     formattedDna: formatSequence(dna),
     gcContent,
     length: dna.length,
-    protein: translateDna(dna),
+    protein,
     proteinView: codons.map((codon) => ({
       aminoAcid: CODON_TABLE[codon] ?? "",
       codon,
