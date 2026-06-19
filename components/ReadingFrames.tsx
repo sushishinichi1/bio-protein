@@ -9,7 +9,9 @@ export function ReadingFrames({ dna }: ReadingFramesProps) {
 
   return (
     <section>
-      <h2 className="mb-1.5 text-xs font-medium text-neutral-300 sm:text-sm">読み枠</h2>
+      <h2 className="mb-1.5 text-xs font-medium text-neutral-300 sm:text-sm">
+        Reading Frames
+      </h2>
       <div className="grid gap-1.5">
         {frames.map((frame) => (
           <article
@@ -18,21 +20,42 @@ export function ReadingFrames({ dna }: ReadingFramesProps) {
           >
             <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
               <h3 className="font-semibold text-violet-100">Frame {frame.frame}</h3>
-              <p className="shrink-0 text-neutral-400">
-                {frame.codonCount} codons / 余り {frame.remainderBases} bp
-              </p>
+              <p className="shrink-0 text-neutral-400">offset {frame.offset}</p>
             </div>
-            <div className="space-y-1">
-              <p className="overflow-x-auto whitespace-nowrap rounded border border-violet-300/15 bg-neutral-950/80 px-2 py-1 font-mono text-xs leading-5 text-neutral-200">
-                {frame.codons.join(" ") || "-"}
-              </p>
-              <p className="overflow-x-auto whitespace-nowrap rounded border border-violet-300/15 bg-neutral-950/80 px-2 py-1 font-mono text-xs font-semibold leading-5 text-emerald-100">
-                {frame.protein || "-"}
-              </p>
+            <div className="space-y-1 text-xs">
+              <FrameLine label="Codons" value={frame.codons.join(" ") || "-"} />
+              <FrameLine label="Protein" value={frame.protein || "-"} highlight />
+              <FrameLine
+                label="Remainder Bases"
+                value={frame.remainder ? `${frame.remainder} (${frame.remainder.length})` : "0"}
+              />
             </div>
           </article>
         ))}
       </div>
     </section>
+  );
+}
+
+function FrameLine({
+  highlight = false,
+  label,
+  value,
+}: {
+  highlight?: boolean;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="grid gap-1">
+      <span className="text-[11px] font-medium text-neutral-400">{label}</span>
+      <p
+        className={`overflow-x-auto whitespace-nowrap rounded border border-violet-300/15 bg-neutral-950/80 px-2 py-1 font-mono leading-5 ${
+          highlight ? "font-semibold text-emerald-100" : "text-neutral-200"
+        }`}
+      >
+        {value}
+      </p>
+    </div>
   );
 }
