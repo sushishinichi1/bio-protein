@@ -1,4 +1,5 @@
 import { AminoAcidFrequency } from "@/components/AminoAcidFrequency";
+import { AminoAcidInfo } from "@/components/AminoAcidInfo";
 import { ProteinView } from "@/components/ProteinView";
 import { SequenceBlock } from "@/components/SequenceBlock";
 import type { DnaAnalysis } from "@/lib/dna";
@@ -34,6 +35,7 @@ export function ResultCard({ result }: ResultCardProps) {
         <SequenceBlock label="RNA" value={result.rna} />
         <SequenceBlock label="翻訳されたタンパク質" value={result.protein} highlight />
         <AminoAcidFrequency entries={result.aminoAcidFrequency} />
+        <AminoAcidInfo protein={result.protein} />
         <ProteinView entries={result.proteinView} />
       </div>
     </article>
