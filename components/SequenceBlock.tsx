@@ -15,7 +15,7 @@ export function SequenceBlock({ highlight = false, label, value }: SequenceBlock
             : "border-neutral-800 bg-neutral-950 text-neutral-200"
         }`}
       >
-        {value || "No valid sequence"}
+        {value || "有効な配列がありません"}
       </p>
     </section>
   );

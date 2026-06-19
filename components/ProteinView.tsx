@@ -7,7 +7,7 @@ type ProteinViewProps = {
 export function ProteinView({ entries }: ProteinViewProps) {
   return (
     <section>
-      <h2 className="mb-2 text-sm font-medium text-neutral-300">Protein View</h2>
+      <h2 className="mb-2 text-sm font-medium text-neutral-300">コドンとアミノ酸の対応</h2>
       {entries.length > 0 ? (
         <ol className="flex flex-wrap gap-2 rounded-md border border-emerald-400/30 bg-emerald-400/10 p-3">
           {entries.map((entry, index) => (
@@ -24,7 +24,7 @@ export function ProteinView({ entries }: ProteinViewProps) {
         </ol>
       ) : (
         <p className="min-h-12 rounded-md border border-emerald-400/30 bg-emerald-400/10 p-3 font-mono text-sm leading-6 text-emerald-100">
-          No valid sequence
+          有効な配列がありません
         </p>
       )}
     </section>
