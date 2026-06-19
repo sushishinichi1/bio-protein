@@ -12,6 +12,9 @@ export function OrfInfo({ dna }: OrfInfoProps) {
   const stopText = orf.hasStop
     ? `${orf.stopCodon} / ${orf.stopPosition}番目`
     : "終止コドンなし";
+  const atgCandidateText = `${orf.atgCandidateCount}個${
+    orf.hasStart ? " / 使用開始: 1番目" : ""
+  }`;
 
   return (
     <section>
@@ -20,6 +23,7 @@ export function OrfInfo({ dna }: OrfInfoProps) {
         <dl className="grid gap-1.5 text-xs sm:grid-cols-2 sm:text-sm">
           <OrfItem label="開始" value={startText} />
           <OrfItem label="終止" value={stopText} />
+          <OrfItem label="ATG候補" value={atgCandidateText} />
           <OrfItem
             label="ORF長"
             value={`${orf.orfLengthBp} bp / ${orf.orfCodonCount} codons`}

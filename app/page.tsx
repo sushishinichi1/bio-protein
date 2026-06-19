@@ -13,11 +13,11 @@ export default function Home() {
   const result = useMemo(() => analyzeDna(input), [input]);
 
   return (
-    <main className="min-h-screen bg-neutral-950 px-3 py-3 text-neutral-100 sm:px-5 sm:py-5">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3">
+    <main className="min-h-screen bg-neutral-950 px-3 py-3 text-neutral-100 sm:px-5 sm:py-5 lg:px-6">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-3">
         <header className="flex items-center justify-between gap-3">
           <h1 className="text-xl font-semibold text-white sm:text-2xl">
-            Bio Protein Card v10
+            Bio Protein Card v11
           </h1>
           <Link
             className="shrink-0 text-xs font-medium text-emerald-300 transition hover:text-emerald-200 sm:text-sm"
@@ -27,7 +27,7 @@ export default function Home() {
           </Link>
         </header>
 
-        <section className="grid gap-3 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:gap-4">
+        <section className="grid w-full min-w-0 gap-3 lg:grid-cols-2 lg:items-start lg:gap-6">
           <DnaInputCard input={input} result={result} onInputChange={setInput} />
           <ResultCard result={result} />
         </section>

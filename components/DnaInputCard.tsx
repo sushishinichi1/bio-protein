@@ -1,9 +1,8 @@
-import type { DnaAnalysis } from "@/lib/dna";
+"use client";
 
-const SAMPLE_FASTA = `>sample_gene
-ATGGCCATTGTA
-ATGGGCCGCTGA
-AAGGGTGCCCGATAG`;
+import { useState } from "react";
+import type { DnaAnalysis } from "@/lib/dna";
+import { SAMPLE_SEQUENCES } from "@/lib/sampleSequences";
 
 const SUPPORTED_BASES = ["A", "T", "G", "C"];
 
@@ -14,19 +13,44 @@ type DnaInputCardProps = {
 };
 
 export function DnaInputCard({ input, result, onInputChange }: DnaInputCardProps) {
+  const [selectedSampleId, setSelectedSampleId] = useState(SAMPLE_SEQUENCES[0].id);
+  const selectedSample =
+    SAMPLE_SEQUENCES.find((sample) => sample.id === selectedSampleId) ?? SAMPLE_SEQUENCES[0];
+
   return (
-    <section className="rounded-lg border border-neutral-800 bg-neutral-900/70 p-3 shadow-2xl shadow-black/30 lg:self-start">
-      <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <label className="text-xs font-medium text-neutral-300 sm:text-sm" htmlFor="dna-input">
-          DNA / FASTA 入力
-        </label>
-        <button
-          className="rounded-md border border-emerald-400/40 bg-emerald-400/10 px-2.5 py-1.5 text-xs font-medium text-emerald-100 transition hover:border-emerald-300 hover:bg-emerald-400/20 sm:text-sm"
-          type="button"
-          onClick={() => onInputChange(SAMPLE_FASTA)}
-        >
-          サンプルを使う
-        </button>
+    <section className="w-full min-w-0 rounded-lg border border-neutral-800 bg-neutral-900/70 p-3 shadow-2xl shadow-black/30 lg:self-start">
+      <div className="mb-2 flex flex-col gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <label className="text-xs font-medium text-neutral-300 sm:text-sm" htmlFor="dna-input">
+            DNA / FASTA 入力
+          </label>
+          <button
+            className="rounded-md border border-emerald-400/40 bg-emerald-400/10 px-2.5 py-1.5 text-xs font-medium text-emerald-100 transition hover:border-emerald-300 hover:bg-emerald-400/20 sm:text-sm"
+            type="button"
+            onClick={() => onInputChange(selectedSample.sequence)}
+          >
+            Use Sample
+          </button>
+        </div>
+
+        <div className="rounded-md border border-neutral-800 bg-neutral-950 p-2">
+          <label className="sr-only" htmlFor="sample-sequence">
+            Sample sequence preset
+          </label>
+          <select
+            className="w-full rounded border border-neutral-800 bg-neutral-900 px-2 py-1.5 text-xs font-medium text-neutral-100 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+            id="sample-sequence"
+            onChange={(event) => setSelectedSampleId(event.target.value)}
+            value={selectedSampleId}
+          >
+            {SAMPLE_SEQUENCES.map((sample) => (
+              <option key={sample.id} value={sample.id}>
+                {sample.name}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1.5 text-xs leading-5 text-neutral-400">{selectedSample.description}</p>
+        </div>
       </div>
 
       <textarea

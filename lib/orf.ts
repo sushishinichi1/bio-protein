@@ -3,6 +3,7 @@ import { CODON_TABLE } from "@/lib/codonTable";
 const STOP_CODONS = new Set(["TAA", "TAG", "TGA"]);
 
 export type OrfAnalysis = {
+  atgCandidateCount: number;
   hasStart: boolean;
   hasStop: boolean;
   orfCodonCount: number;
@@ -18,10 +19,12 @@ export type OrfAnalysis = {
 
 export function analyzeOrf(dna: string): OrfAnalysis {
   const codons = dna.slice(0, Math.floor(dna.length / 3) * 3).match(/.{3}/g) ?? [];
+  const atgCandidateCount = dna.match(/ATG/g)?.length ?? 0;
   const startIndex = codons.findIndex((codon) => codon === "ATG");
 
   if (startIndex === -1) {
     return {
+      atgCandidateCount,
       hasStart: false,
       hasStop: false,
       orfCodonCount: 0,
@@ -44,6 +47,7 @@ export function analyzeOrf(dna: string): OrfAnalysis {
   const orfProtein = orfCodons.map((codon) => CODON_TABLE[codon] ?? "").join("");
 
   return {
+    atgCandidateCount,
     hasStart: true,
     hasStop: stopIndex !== -1,
     orfCodonCount: orfCodons.length,

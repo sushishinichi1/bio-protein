@@ -12,7 +12,7 @@ type ResultCardProps = {
 
 export function ResultCard({ result }: ResultCardProps) {
   return (
-    <article className="rounded-lg border border-neutral-800 bg-neutral-900 p-3 shadow-2xl shadow-black/30 sm:p-4">
+    <article className="w-full min-w-0 rounded-lg border border-neutral-800 bg-neutral-900 p-3 shadow-2xl shadow-black/30 sm:p-4">
       {result.fastaTitle ? (
         <section className="mb-3 rounded-md border border-neutral-800 bg-neutral-950 px-2.5 py-1.5">
           <h2 className="text-xs text-neutral-400">FASTA名</h2>
