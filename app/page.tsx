@@ -1,8 +1,8 @@
 "use client";
 
-import { DnaInputCard } from "@/components/DnaInputCard";
-import { ResultCard } from "@/components/ResultCard";
-import { analyzeDna } from "@/lib/dna";
+import { DnaInputCard } from "../components/DnaInputCard";
+import { ResultCard } from "../components/ResultCard";
+import { analyzeDna } from "../lib/dna";
 import { useMemo, useState } from "react";
 
 const INITIAL_DNA = "ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG";
