@@ -17,14 +17,19 @@ export default function Home() {
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-3">
         <header className="flex items-center justify-between gap-3">
           <h1 className="text-xl font-semibold text-white sm:text-2xl">
-            Bio Protein Card v11
+            Bio Protein Card v15
           </h1>
-          <Link
-            className="shrink-0 text-xs font-medium text-emerald-300 transition hover:text-emerald-200 sm:text-sm"
-            href="/uniprot"
-          >
-            UniProt Search
-          </Link>
+          <nav className="flex shrink-0 items-center gap-3 text-xs font-medium sm:text-sm">
+            <Link className="text-emerald-300 transition hover:text-emerald-200" href="/terms">
+              Terms / Glossary
+            </Link>
+            <Link className="text-emerald-300 transition hover:text-emerald-200" href="/uniprot">
+              UniProt Search
+            </Link>
+            <Link className="text-emerald-300 transition hover:text-emerald-200" href="/structure">
+              Structure Viewer
+            </Link>
+          </nav>
         </header>
 
         <section className="grid w-full min-w-0 gap-3 lg:grid-cols-2 lg:items-start lg:gap-6">
