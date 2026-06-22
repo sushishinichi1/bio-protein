@@ -9,56 +9,24 @@ export type UniProtEntry = {
 };
 
 type UniProtApiResponse = {
-  comments?: Array<{
-    commentType?: string;
-    texts?: Array<{
-      value?: string;
-    }>;
-  }>;
-  genes?: Array<{
-    geneName?: {
-      value?: string;
-    };
-  }>;
-  organism?: {
-    scientificName?: string;
-  };
+  comments?: Array<{ commentType?: string; texts?: Array<{ value?: string }> }>;
+  genes?: Array<{ geneName?: { value?: string } }>;
+  organism?: { scientificName?: string };
   primaryAccession?: string;
-  proteinDescription?: {
-    recommendedName?: {
-      fullName?: {
-        value?: string;
-      };
-    };
-  };
-  sequence?: {
-    length?: number;
-    value?: string;
-  };
+  proteinDescription?: { recommendedName?: { fullName?: { value?: string } } };
+  sequence?: { length?: number; value?: string };
 };
 
 export async function fetchUniProtEntry(accession: string): Promise<UniProtEntry> {
   const trimmedAccession = accession.trim();
+  if (!trimmedAccession) throw new Error("UniProt accessionを入力してください。");
 
-  if (!trimmedAccession) {
-    throw new Error("UniProt accessionを入力してください。");
-  }
-
-  const response = await fetch(
-    `https://rest.uniprot.org/uniprotkb/${encodeURIComponent(trimmedAccession)}.json`,
-  );
-
-  if (!response.ok) {
-    throw new Error("UniProt情報を取得できませんでした。IDを確認してください。");
-  }
+  const response = await fetch(`https://rest.uniprot.org/uniprotkb/${encodeURIComponent(trimmedAccession)}.json`);
+  if (!response.ok) throw new Error("UniProt情報を取得できませんでした。accessionを確認してください。");
 
   const data = (await response.json()) as UniProtApiResponse;
   const functionComment = data.comments?.find((comment) => comment.commentType === "FUNCTION");
-  const functionText =
-    functionComment?.texts
-      ?.map((text) => text.value)
-      .filter((value): value is string => Boolean(value))
-      .join(" ") || "機能情報がありません";
+  const functionText = functionComment?.texts?.map((item) => item.value).filter((value): value is string => Boolean(value)).join(" ") || "機能情報は登録されていません。";
 
   return {
     accession: data.primaryAccession ?? trimmedAccession.toUpperCase(),
