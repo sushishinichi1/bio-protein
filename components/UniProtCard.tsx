@@ -10,7 +10,7 @@ export function UniProtCard({ entry }: Props) {
         <div className="rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2"><p className="font-mono text-lg font-semibold text-emerald-100">{entry.accession}</p><p className="mt-1 text-sm font-semibold text-white">{entry.proteinName}</p></div>
         <dl className="mt-2 grid gap-1.5 text-xs"><Item label="生物種" value={entry.organism} /><Item label="遺伝子名" value={entry.geneName} mono /><Item label="配列長" value={`${entry.sequenceLength} aa`} /></dl>
       </article>
-      <article className="rounded-lg border border-neutral-800 bg-neutral-900 p-3"><h2 className="mb-2 text-sm font-semibold text-neutral-100">機能</h2><p className="max-h-44 overflow-auto rounded-md border border-neutral-800 bg-neutral-950 p-2 text-sm leading-5 text-neutral-200">{entry.functionText}</p></article>
+      <article className="rounded-lg border border-neutral-800 bg-neutral-900 p-3"><h2 className="mb-2 text-sm font-semibold text-neutral-100">{entry.functionLanguage === "ja" ? "機能" : "機能説明（英語）"}</h2><p className="max-h-44 overflow-auto rounded-md border border-neutral-800 bg-neutral-950 p-2 text-sm leading-5 text-neutral-200">{entry.functionText}</p></article>
       <article className="rounded-lg border border-neutral-800 bg-neutral-900 p-3">
         <h2 className="mb-2 text-sm font-semibold text-neutral-100">外部データベース</h2>
         <div className="flex flex-wrap gap-2"><ExternalLink href={`https://www.uniprot.org/uniprotkb/${entry.accession}/entry`} label="UniProt（配列・機能）" /><ExternalLink href={`https://alphafold.ebi.ac.uk/entry/${entry.accession}`} label="AlphaFold DB（AI予測構造）" /><ExternalLink href={`https://www.rcsb.org/search?query=${entry.accession}`} label="PDB Search（実験構造）" /></div>

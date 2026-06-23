@@ -1,11 +1,17 @@
 export type UniProtEntry = {
   accession: string;
+  functionLanguage: "ja" | "en";
   functionText: string;
   geneName: string;
   organism: string;
   proteinName: string;
   sequence: string;
   sequenceLength: number;
+};
+
+const functionTranslationMap: Record<string, string> = {
+  "Involved in oxygen transport from the lung to the various peripheral tissues":
+    "肺から全身の末梢組織へ酸素を運ぶ働きに関与する。",
 };
 
 type UniProtApiResponse = {
@@ -26,10 +32,17 @@ export async function fetchUniProtEntry(accession: string): Promise<UniProtEntry
 
   const data = (await response.json()) as UniProtApiResponse;
   const functionComment = data.comments?.find((comment) => comment.commentType === "FUNCTION");
-  const functionText = functionComment?.texts?.map((item) => item.value).filter((value): value is string => Boolean(value)).join(" ") || "機能情報は登録されていません。";
+  const originalFunctionText = functionComment?.texts
+    ?.map((item) => item.value)
+    .filter((value): value is string => Boolean(value))
+    .join(" ");
+  const translationKey = originalFunctionText?.replace(/[.!]$/, "");
+  const translatedFunctionText = translationKey ? functionTranslationMap[translationKey] : undefined;
+  const functionText = translatedFunctionText ?? originalFunctionText ?? "機能情報は登録されていません。";
 
   return {
     accession: data.primaryAccession ?? trimmedAccession.toUpperCase(),
+    functionLanguage: translatedFunctionText || !originalFunctionText ? "ja" : "en",
     functionText,
     geneName: data.genes?.[0]?.geneName?.value ?? "-",
     organism: data.organism?.scientificName ?? "-",

@@ -1,0 +1,78 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { GLViewer } from "3dmol";
+
+type Props = {
+  errorMessage: string;
+  format?: "pdb" | "cif";
+  label: string;
+  onLoadingChange?: (isLoading: boolean) => void;
+  sourceUrl: string;
+};
+
+export function MolecularStructureViewer({ errorMessage, format = "pdb", label, onLoadingChange, sourceUrl }: Props) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const viewerRef = useRef<GLViewer | null>(null);
+  const requestIdRef = useRef(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    const requestId = ++requestIdRef.current;
+    const container = containerRef.current;
+
+    async function load() {
+      setIsLoading(true);
+      onLoadingChange?.(true);
+      setError("");
+      try {
+        const [{ createViewer }, response] = await Promise.all([
+          import("3dmol"),
+          fetch(sourceUrl),
+        ]);
+        if (!response.ok) throw new Error(`Structure request failed: ${response.status}`);
+        const structureData = await response.text();
+        if (!structureData.trim()) throw new Error("Structure response was empty");
+        if (cancelled || requestId !== requestIdRef.current || !container) return;
+
+        const viewer = viewerRef.current ?? createViewer(container, { backgroundColor: "#0a0a0a" });
+        viewerRef.current = viewer;
+        viewer.clear();
+        viewer.addModel(structureData, format);
+        viewer.setStyle({}, { cartoon: { color: "spectrum" } });
+        viewer.zoomTo();
+        viewer.render();
+      } catch {
+        if (!cancelled && requestId === requestIdRef.current) setError(errorMessage);
+      } finally {
+        if (!cancelled && requestId === requestIdRef.current) {
+          setIsLoading(false);
+          onLoadingChange?.(false);
+        }
+      }
+    }
+
+    void load();
+    return () => {
+      cancelled = true;
+      requestIdRef.current += 1;
+    };
+  }, [errorMessage, format, onLoadingChange, sourceUrl]);
+
+  useEffect(() => () => {
+    viewerRef.current?.clear();
+    viewerRef.current = null;
+    containerRef.current?.replaceChildren();
+  }, []);
+
+  return (
+    <div className="relative h-[500px] min-h-[360px] overflow-hidden rounded-md border border-neutral-800 bg-neutral-950">
+      <div className="absolute inset-0" ref={containerRef} />
+      {isLoading ? <p className="pointer-events-none absolute inset-0 grid place-items-center bg-neutral-950/50 text-sm text-neutral-400">構造データを読み込み中…</p> : null}
+      {error ? <p className="pointer-events-none absolute inset-x-3 bottom-3 rounded-md border border-red-400/25 bg-neutral-950/90 px-3 py-2 text-xs text-red-200 sm:text-sm">{error}</p> : null}
+      {!error ? <p className="pointer-events-none absolute left-3 top-3 rounded bg-neutral-950/80 px-2 py-1 text-xs text-neutral-300">{label}</p> : null}
+    </div>
+  );
+}

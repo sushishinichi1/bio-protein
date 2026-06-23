@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { AlphaFoldPrediction } from "@/components/AlphaFoldPrediction";
 import { UniProtCard, UniProtSequenceCard } from "@/components/UniProtCard";
 import { fetchUniProtEntry, type UniProtEntry } from "@/lib/uniprot";
 
@@ -74,6 +75,7 @@ export function UniProtSearch() {
         {entry ? <UniProtCard entry={entry} /> : <article className="rounded-lg border border-neutral-800 bg-neutral-900 p-3 text-sm text-neutral-400">入力例を選ぶか、UniProt accessionを入力して検索してください。</article>}
       </div>
       {entry ? <UniProtSequenceCard entry={entry} /> : <article className="h-full rounded-lg border border-neutral-800 bg-neutral-900 p-3"><h2 className="mb-2 text-sm font-semibold text-neutral-100">タンパク質配列</h2><div className="flex min-h-[420px] items-center justify-center rounded-md border border-neutral-800 bg-neutral-950 p-3 text-center text-sm text-neutral-500">検索すると、ここにアミノ酸配列が表示されます。</div></article>}
+      {entry ? <div className="lg:col-span-2"><AlphaFoldPrediction accession={entry.accession} /></div> : null}
     </div>
   );
 }
