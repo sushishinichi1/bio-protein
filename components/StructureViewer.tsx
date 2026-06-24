@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { MolecularStructureViewer } from "@/components/MolecularStructureViewer";
+import { StructureFileLoader } from "@/components/StructureFileLoader";
 
 const INITIAL_PDB_ID = "1CRN";
 const PDB_EXAMPLES = [
@@ -63,6 +64,8 @@ export function StructureViewer() {
         <div className="mt-4">{loadedPdbId ? <MolecularStructureViewer errorMessage="構造データを取得できませんでした。PDB IDを確認してください。" label={`${loadedPdbId}・実験構造`} onLoadingChange={setIsLoading} sourceUrl={`https://files.rcsb.org/download/${loadedPdbId}.pdb`} /> : <p className="rounded-md border border-red-400/25 bg-neutral-950 px-3 py-3 text-sm text-red-200">4文字のPDB IDを入力してください。</p>}</div>
         <p className="mt-2 text-xs text-neutral-500">マウスまたはタッチ操作で回転、拡大・縮小できます。</p>
       </section>
+
+      <StructureFileLoader />
 
       <section className="rounded-2xl border border-neutral-800 bg-neutral-900/70 p-4">
         <h2 className="font-semibold text-white">UniProt / AlphaFold examples</h2>

@@ -4,6 +4,7 @@ const NAV_ITEMS = [
   { href: "/", label: "Main" },
   { href: "/terms", label: "Terms / Glossary" },
   { href: "/uniprot", label: "UniProt Search" },
+  { href: "/prediction", label: "Prediction" },
   { href: "/structure", label: "Structure Viewer" },
   { href: "/about", label: "About" },
 ] as const;

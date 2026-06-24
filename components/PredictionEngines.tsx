@@ -32,28 +32,80 @@ const MODELS = [
   },
 ] as const;
 
+type PredictionType =
+  | "protein-only"
+  | "protein-ligand complex"
+  | "protein-nucleic-acid complex"
+  | "protein-ligand-nucleic-acid complex";
+
 type Preview = {
   dnaRna: string;
   ligand: string;
-  proteinLength: number;
-  ready: boolean;
+  predictionType: PredictionType;
+  protein: string;
 };
+
+type CopyStatus = "idle" | "success" | "error";
+type Engine = "Protenix" | "HelixFold3";
+
+function getPredictionType(ligand: string, dnaRna: string): PredictionType {
+  if (ligand && dnaRna) return "protein-ligand-nucleic-acid complex";
+  if (ligand) return "protein-ligand complex";
+  if (dnaRna) return "protein-nucleic-acid complex";
+  return "protein-only";
+}
+
+function createCopyText(engine: Engine, preview: Preview) {
+  const nucleicAcidKey = engine === "Protenix" ? "nucleic_acid_sequence" : "optional_dna_rna_sequence";
+  return JSON.stringify(
+    {
+      engine,
+      protein_sequence: preview.protein,
+      ligand_smiles: preview.ligand,
+      [nucleicAcidKey]: preview.dnaRna,
+      prediction_type: preview.predictionType,
+      note: "Preview only. Not submitted to external API.",
+    },
+    null,
+    2,
+  );
+}
 
 export function PredictionEngines() {
   const [protein, setProtein] = useState("");
   const [ligand, setLigand] = useState("");
   const [dnaRna, setDnaRna] = useState("");
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
+  const [copyFallback, setCopyFallback] = useState("");
 
   function handlePreview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const normalizedProtein = protein.replace(/\s/g, "").toUpperCase();
+    const normalizedLigand = ligand.trim();
+    const normalizedDnaRna = dnaRna.replace(/\s/g, "").toUpperCase();
+
     setPreview({
-      dnaRna: dnaRna.replace(/\s/g, "").toUpperCase() || "未入力（任意）",
-      ligand: ligand.trim() || "未入力",
-      proteinLength: normalizedProtein.length,
-      ready: normalizedProtein.length > 0,
+      dnaRna: normalizedDnaRna,
+      ligand: normalizedLigand,
+      predictionType: getPredictionType(normalizedLigand, normalizedDnaRna),
+      protein: normalizedProtein,
     });
+    setCopyStatus("idle");
+    setCopyFallback("");
+  }
+
+  async function handleCopy(engine: Engine) {
+    if (!preview) return;
+    const copyText = createCopyText(engine, preview);
+    try {
+      await navigator.clipboard.writeText(copyText);
+      setCopyStatus("success");
+      setCopyFallback("");
+    } catch {
+      setCopyStatus("error");
+      setCopyFallback(copyText);
+    }
   }
 
   return (
@@ -81,7 +133,7 @@ export function PredictionEngines() {
 
       <section className="rounded-2xl border border-neutral-800 bg-neutral-900/70 p-4 sm:p-5">
         <h2 className="text-xl font-semibold text-white">予測入力プレビュー</h2>
-        <p className="mt-2 text-sm leading-6 text-neutral-400">将来的にProtenixやHelixFold3へ送る入力形式です。現在はAPI実行せず、入力内容の確認だけを行います。</p>
+        <p className="mt-2 text-sm leading-6 text-neutral-400">ProtenixやHelixFold3のような次世代構造予測モデルに将来的に渡す入力形式を確認できます。現在は外部APIへ送信せず、コピー用テキストを生成するだけです。</p>
         <form className="mt-4 grid gap-3" onSubmit={handlePreview}>
           <Field label="タンパク質配列" onChange={setProtein} placeholder="例：MVLSPADKTNVKAA…" value={protein} />
           <Field label="リガンドSMILES" onChange={setLigand} placeholder="例：CCO" value={ligand} />
@@ -89,17 +141,32 @@ export function PredictionEngines() {
           <button className="w-fit rounded-md border border-emerald-400/40 bg-emerald-400/10 px-4 py-2 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-400/20" type="submit">入力を確認</button>
         </form>
         {preview ? (
-          <dl aria-live="polite" className="mt-4 grid gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-4 text-sm sm:grid-cols-2">
-            <Item label="タンパク質配列長" value={`${preview.proteinLength} aa`} />
-            <Item label="リガンドSMILES" value={preview.ligand} />
-            <Item label="DNA/RNA配列" value={preview.dnaRna} />
-            <Item label="状態" value={preview.ready ? "予測入力として利用可能" : "タンパク質配列を入力してください"} />
-          </dl>
+          <div className="mt-4 rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-4">
+            <dl className="grid gap-2 text-sm sm:grid-cols-2">
+              <Item label="タンパク質配列長" value={`${preview.protein.length} aa`} />
+              <Item label="リガンドSMILES" value={preview.ligand || "なし"} />
+              <Item label="DNA/RNA配列の有無" value={preview.dnaRna ? "あり" : "なし"} />
+              <Item label="予測タイプ" value={preview.predictionType} />
+            </dl>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <CopyButton engine="Protenix" onCopy={handleCopy} />
+              <CopyButton engine="HelixFold3" onCopy={handleCopy} />
+            </div>
+            <p aria-live="polite" className={`mt-3 text-xs ${copyStatus === "error" ? "text-amber-200" : "text-emerald-200"}`}>
+              {copyStatus === "success" ? "コピーしました" : null}
+              {copyStatus === "error" ? "コピーできませんでした。手動で選択してコピーしてください。" : null}
+            </p>
+            {copyFallback ? <textarea aria-label="手動コピー用テキスト" className="mt-2 min-h-56 w-full resize-y rounded-md border border-amber-400/30 bg-neutral-950 p-3 font-mono text-xs text-neutral-200 outline-none focus:border-amber-300" readOnly value={copyFallback} /> : null}
+          </div>
         ) : null}
-        <p className="mt-4 rounded-md border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-xs text-amber-100">この機能は現在プレビューです。外部予測APIには送信されません。</p>
+        <p className="mt-4 rounded-md border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-xs text-amber-100">この機能はプレビューです。入力内容は外部APIには送信されません。</p>
       </section>
     </div>
   );
+}
+
+function CopyButton({ engine, onCopy }: { engine: Engine; onCopy: (engine: Engine) => Promise<void> }) {
+  return <button className="rounded-md border border-sky-400/40 bg-sky-400/10 px-4 py-2 text-sm font-semibold text-sky-100 transition hover:bg-sky-400/20" onClick={() => void onCopy(engine)} type="button">{engine}用入力をコピー</button>;
 }
 
 function Item({ label, value }: { label: string; value: string }) {

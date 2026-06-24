@@ -3,15 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import type { GLViewer } from "3dmol";
 
-type Props = {
+type BaseProps = {
   errorMessage: string;
   format?: "pdb" | "cif";
   label: string;
   onLoadingChange?: (isLoading: boolean) => void;
-  sourceUrl: string;
 };
 
-export function MolecularStructureViewer({ errorMessage, format = "pdb", label, onLoadingChange, sourceUrl }: Props) {
+type Props = BaseProps & (
+  | { sourceData: string; sourceUrl?: never }
+  | { sourceData?: never; sourceUrl: string }
+);
+
+export function MolecularStructureViewer({ errorMessage, format = "pdb", label, onLoadingChange, sourceData, sourceUrl }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<GLViewer | null>(null);
   const requestIdRef = useRef(0);
@@ -28,12 +32,14 @@ export function MolecularStructureViewer({ errorMessage, format = "pdb", label, 
       onLoadingChange?.(true);
       setError("");
       try {
-        const [{ createViewer }, response] = await Promise.all([
-          import("3dmol"),
-          fetch(sourceUrl),
-        ]);
-        if (!response.ok) throw new Error(`Structure request failed: ${response.status}`);
-        const structureData = await response.text();
+        const { createViewer } = await import("3dmol");
+        let structureData = sourceData;
+        if (structureData === undefined) {
+          if (!sourceUrl) throw new Error("Structure source was not provided");
+          const response = await fetch(sourceUrl);
+          if (!response.ok) throw new Error(`Structure request failed: ${response.status}`);
+          structureData = await response.text();
+        }
         if (!structureData.trim()) throw new Error("Structure response was empty");
         if (cancelled || requestId !== requestIdRef.current || !container) return;
 
@@ -59,7 +65,7 @@ export function MolecularStructureViewer({ errorMessage, format = "pdb", label, 
       cancelled = true;
       requestIdRef.current += 1;
     };
-  }, [errorMessage, format, onLoadingChange, sourceUrl]);
+  }, [errorMessage, format, onLoadingChange, sourceData, sourceUrl]);
 
   useEffect(() => () => {
     viewerRef.current?.clear();
