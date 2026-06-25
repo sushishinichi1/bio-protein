@@ -32,6 +32,12 @@ const MODELS = [
   },
 ] as const;
 
+const EXTERNAL_TOOLS = [
+  { href: "https://protenix-server.com/", label: "Protenix Web Serverを開く" },
+  { href: "https://paddlehelix.baidu.com/", label: "HelixFold3 Web Serverを開く" },
+  { href: "https://alphafoldserver.com/", label: "AlphaFold Serverを開く" },
+] as const;
+
 type PredictionType =
   | "protein-only"
   | "protein-ligand complex"
@@ -133,7 +139,12 @@ export function PredictionEngines() {
 
       <section className="rounded-2xl border border-neutral-800 bg-neutral-900/70 p-4 sm:p-5">
         <h2 className="text-xl font-semibold text-white">予測入力プレビュー</h2>
-        <p className="mt-2 text-sm leading-6 text-neutral-400">ProtenixやHelixFold3のような次世代構造予測モデルに将来的に渡す入力形式を確認できます。現在は外部APIへ送信せず、コピー用テキストを生成するだけです。</p>
+        <p className="mt-2 text-sm leading-6 text-neutral-400">Bio Protein Cardは外部予測APIへ自動送信しません。入力JSONをコピーし、外部ツール側で内容を確認してから実行してください。</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {EXTERNAL_TOOLS.map((tool) => (
+            <ExternalToolLink href={tool.href} key={tool.href} label={tool.label} />
+          ))}
+        </div>
         <form className="mt-4 grid gap-3" onSubmit={handlePreview}>
           <Field label="タンパク質配列" onChange={setProtein} placeholder="例：MVLSPADKTNVKAA…" value={protein} />
           <Field label="リガンドSMILES" onChange={setLigand} placeholder="例：CCO" value={ligand} />
@@ -167,6 +178,10 @@ export function PredictionEngines() {
 
 function CopyButton({ engine, onCopy }: { engine: Engine; onCopy: (engine: Engine) => Promise<void> }) {
   return <button className="rounded-md border border-sky-400/40 bg-sky-400/10 px-4 py-2 text-sm font-semibold text-sky-100 transition hover:bg-sky-400/20" onClick={() => void onCopy(engine)} type="button">{engine}用入力をコピー</button>;
+}
+
+function ExternalToolLink({ href, label }: { href: string; label: string }) {
+  return <a className="rounded-md border border-emerald-400/40 bg-emerald-400/10 px-4 py-2 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-400/20" href={href} rel="noopener noreferrer" target="_blank">{label}</a>;
 }
 
 function Item({ label, value }: { label: string; value: string }) {
