@@ -29,7 +29,7 @@ export function DnaInputCard({ input, result, onInputChange }: DnaInputCardProps
             type="button"
             onClick={() => onInputChange(selectedSample.sequence)}
           >
-            Use Sample
+            サンプルを使う
           </button>
         </div>
 

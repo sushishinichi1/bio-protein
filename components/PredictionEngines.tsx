@@ -38,6 +38,22 @@ const EXTERNAL_TOOLS = [
   { href: "https://alphafoldserver.com/", label: "AlphaFold Serverを開く" },
 ] as const;
 
+const SAFE_INPUT_EXAMPLES = [
+  "公開UniProt由来のタンパク質配列",
+  "公開PDB由来の構造ID",
+  "CCOなどの単純なサンプルSMILES",
+  "学習用の短いダミー配列",
+] as const;
+
+const SENSITIVE_INPUT_EXAMPLES = [
+  "自分や他人のゲノム配列",
+  "FASTQ / BAM / CRAM / VCF",
+  "患者データや医療情報",
+  "未公開研究配列",
+  "独自の薬剤候補SMILES",
+  "企業・研究室の機密配列",
+] as const;
+
 type PredictionType =
   | "protein-only"
   | "protein-ligand complex"
@@ -145,6 +161,7 @@ export function PredictionEngines() {
             <ExternalToolLink href={tool.href} key={tool.href} label={tool.label} />
           ))}
         </div>
+        <PreSubmissionCheck />
         <form className="mt-4 grid gap-3" onSubmit={handlePreview}>
           <Field label="タンパク質配列" onChange={setProtein} placeholder="例：MVLSPADKTNVKAA…" value={protein} />
           <Field label="リガンドSMILES" onChange={setLigand} placeholder="例：CCO" value={ligand} />
@@ -182,6 +199,33 @@ function CopyButton({ engine, onCopy }: { engine: Engine; onCopy: (engine: Engin
 
 function ExternalToolLink({ href, label }: { href: string; label: string }) {
   return <a className="rounded-md border border-emerald-400/40 bg-emerald-400/10 px-4 py-2 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-400/20" href={href} rel="noopener noreferrer" target="_blank">{label}</a>;
+}
+
+function PreSubmissionCheck() {
+  return (
+    <div className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4">
+      <h3 className="text-base font-semibold text-amber-100">送信前チェック</h3>
+      <p className="mt-2 text-sm leading-6 text-neutral-300">外部ツールへ貼り付ける前に、入力内容に機密情報が含まれていないか確認してください。Bio Protein Cardは外部APIへ自動送信しませんが、外部サイト側で実行すると入力内容はそのサービスに渡ります。</p>
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <Checklist title="送ってよい例" items={SAFE_INPUT_EXAMPLES} />
+        <Checklist title="送らない方がよい例" items={SENSITIVE_INPUT_EXAMPLES} />
+      </div>
+      <p className="mt-4 rounded-md border border-neutral-700 bg-neutral-950/70 px-3 py-2 text-xs leading-5 text-neutral-300">外部ツールを使う場合は、利用規約、保存方針、料金、商用利用条件を確認してください。</p>
+    </div>
+  );
+}
+
+function Checklist({ items, title }: { items: readonly string[]; title: string }) {
+  return (
+    <div>
+      <h4 className="text-sm font-semibold text-neutral-100">{title}</h4>
+      <ul className="mt-2 grid gap-1.5 text-sm leading-5 text-neutral-300">
+        {items.map((item) => (
+          <li className="flex gap-2" key={item}><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300/70" /><span>{item}</span></li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 function Item({ label, value }: { label: string; value: string }) {

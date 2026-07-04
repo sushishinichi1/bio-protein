@@ -9,10 +9,10 @@ export default function StructurePage() {
             Protein structure
           </p>
           <h1 className="mt-1 text-2xl font-semibold text-white">
-            タンパク質構造
+            タンパク質構造ビューア
           </h1>
           <p className="mt-2 text-sm text-neutral-400">
-            PDB IDから実験で決定されたタンパク質構造を読み込み、向きを変えて観察できます。このページはPDB実験構造だけでなく、外部予測ツールの結果ファイルも表示できます。
+            PDB IDや構造ファイルを読み込み、タンパク質の立体構造を3Dで観察できます。PDBは実験構造、AlphaFold DBはAI予測構造を見るためのデータベースです。
           </p>
         </div>
         <StructureViewer />

@@ -16,7 +16,7 @@ export default function Home() {
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-3">
         <header className="flex items-center justify-between gap-3">
           <h1 className="text-xl font-semibold text-white sm:text-2xl">
-            DNA / FASTA Sequence Lab
+            DNA / FASTA 配列ラボ
           </h1>
         </header>
 

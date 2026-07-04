@@ -10,7 +10,7 @@ export function ReadingFrames({ dna }: ReadingFramesProps) {
   return (
     <section>
       <h2 className="mb-1.5 text-xs font-medium text-neutral-300 sm:text-sm">
-        Reading Frames
+        読み枠
       </h2>
       <div className="grid gap-1.5">
         {frames.map((frame) => (
@@ -19,14 +19,14 @@ export function ReadingFrames({ dna }: ReadingFramesProps) {
             key={frame.frame}
           >
             <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
-              <h3 className="font-semibold text-violet-100">Frame {frame.frame}</h3>
-              <p className="shrink-0 text-neutral-400">offset {frame.offset}</p>
+              <h3 className="font-semibold text-violet-100">読み枠 {frame.frame}</h3>
+              <p className="shrink-0 text-neutral-400">開始位置 +{frame.offset}</p>
             </div>
             <div className="space-y-1 text-xs">
-              <FrameLine label="Codons" value={frame.codons.join(" ") || "-"} />
-              <FrameLine label="Protein" value={frame.protein || "-"} highlight />
+              <FrameLine label="コドン" value={frame.codons.join(" ") || "-"} />
+              <FrameLine label="タンパク質" value={frame.protein || "-"} highlight />
               <FrameLine
-                label="Remainder Bases"
+                label="余りの塩基"
                 value={frame.remainder ? `${frame.remainder} (${frame.remainder.length})` : "0"}
               />
             </div>

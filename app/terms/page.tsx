@@ -171,7 +171,7 @@ export default function TermsPage() {
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
-              Bio Protein Card v15
+              Bio Protein Card v16
             </p>
             <h1 className="text-xl font-semibold text-white sm:text-2xl">Terms / Glossary</h1>
           </div>

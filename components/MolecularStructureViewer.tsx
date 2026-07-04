@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { GLViewer } from "3dmol";
 
 type BaseProps = {
+  colorByPlddt?: boolean;
   errorMessage: string;
   format?: "pdb" | "cif";
   label: string;
@@ -15,7 +16,7 @@ type Props = BaseProps & (
   | { sourceData?: never; sourceUrl: string }
 );
 
-export function MolecularStructureViewer({ errorMessage, format = "pdb", label, onLoadingChange, sourceData, sourceUrl }: Props) {
+export function MolecularStructureViewer({ colorByPlddt = false, errorMessage, format = "pdb", label, onLoadingChange, sourceData, sourceUrl }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<GLViewer | null>(null);
   const requestIdRef = useRef(0);
@@ -47,7 +48,22 @@ export function MolecularStructureViewer({ errorMessage, format = "pdb", label, 
         viewerRef.current = viewer;
         viewer.clear();
         viewer.addModel(structureData, format);
-        viewer.setStyle({}, { cartoon: { color: "spectrum" } });
+        viewer.setStyle(
+          {},
+          colorByPlddt && format === "pdb"
+            ? {
+                cartoon: {
+                  colorscheme: {
+                    colors: ["#ff7d45", "#ffdb13", "#65cbf3", "#0053d6"],
+                    gradient: "linear",
+                    max: 100,
+                    min: 50,
+                    prop: "b",
+                  },
+                },
+              }
+            : { cartoon: { color: "spectrum" } },
+        );
         viewer.zoomTo();
         viewer.render();
       } catch {
@@ -65,7 +81,7 @@ export function MolecularStructureViewer({ errorMessage, format = "pdb", label, 
       cancelled = true;
       requestIdRef.current += 1;
     };
-  }, [errorMessage, format, onLoadingChange, sourceData, sourceUrl]);
+  }, [colorByPlddt, errorMessage, format, onLoadingChange, sourceData, sourceUrl]);
 
   useEffect(() => () => {
     viewerRef.current?.clear();

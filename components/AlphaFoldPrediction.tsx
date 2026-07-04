@@ -3,17 +3,25 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { MolecularStructureViewer } from "@/components/MolecularStructureViewer";
-
-type AlphaFoldEntry = {
-  cifUrl?: string;
-  entryId?: string;
-  pdbUrl?: string;
-};
+import { MotionCard } from "@/components/MotionCard";
+import {
+  PLDDT_BANDS,
+  parsePaeData,
+  parsePlddtFromPdb,
+  type AlphaFoldEntry,
+  type PaeData,
+  type PlddtStats,
+} from "@/lib/alphafold";
 
 export function AlphaFoldPrediction({ accession }: { accession: string }) {
   const [prediction, setPrediction] = useState<AlphaFoldEntry | null>(null);
+  const [pdbData, setPdbData] = useState("");
+  const [plddtStats, setPlddtStats] = useState<PlddtStats | null>(null);
+  const [paeData, setPaeData] = useState<PaeData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [confidenceMessage, setConfidenceMessage] = useState("");
+  const [paeMessage, setPaeMessage] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -21,6 +29,11 @@ export function AlphaFoldPrediction({ accession }: { accession: string }) {
     async function findPrediction() {
       setIsLoading(true);
       setError("");
+      setConfidenceMessage("");
+      setPaeData(null);
+      setPaeMessage("");
+      setPdbData("");
+      setPlddtStats(null);
       setPrediction(null);
       try {
         const response = await fetch(`https://alphafold.ebi.ac.uk/api/prediction/${encodeURIComponent(accession)}`, { signal: controller.signal });
@@ -41,6 +54,45 @@ export function AlphaFoldPrediction({ accession }: { accession: string }) {
           return;
         }
         setPrediction(candidate);
+
+        if (candidate.pdbUrl) {
+          try {
+            const pdbResponse = await fetch(candidate.pdbUrl, { signal: controller.signal });
+            if (!pdbResponse.ok) throw new Error(`PDB request failed: ${pdbResponse.status}`);
+            const nextPdbData = await pdbResponse.text();
+            if (controller.signal.aborted) return;
+            const nextPlddtStats = parsePlddtFromPdb(nextPdbData);
+            setPdbData(nextPdbData);
+            setPlddtStats(nextPlddtStats);
+            if (!nextPlddtStats) {
+              setConfidenceMessage("pLDDTをPDBファイルから読み取れませんでした。");
+            }
+          } catch (caughtError) {
+            if (caughtError instanceof DOMException && caughtError.name === "AbortError") return;
+            setConfidenceMessage("pLDDT情報を取得できませんでした。構造表示は通常色で続行します。");
+          }
+        } else {
+          setConfidenceMessage("pLDDT色分けに使うPDB形式ファイルがありません。");
+        }
+
+        if (candidate.paeDocUrl) {
+          try {
+            const paeResponse = await fetch(candidate.paeDocUrl, { signal: controller.signal });
+            if (!paeResponse.ok) throw new Error(`PAE request failed: ${paeResponse.status}`);
+            const parsedPaeData = parsePaeData(await paeResponse.json());
+            if (controller.signal.aborted) return;
+            if (parsedPaeData) {
+              setPaeData(parsedPaeData);
+            } else {
+              setPaeMessage("PAE JSONの形式を読み取れませんでした。");
+            }
+          } catch (caughtError) {
+            if (caughtError instanceof DOMException && caughtError.name === "AbortError") return;
+            setPaeMessage("PAE JSONを取得できませんでした。");
+          }
+        } else {
+          setPaeMessage("この予測構造ではPAE JSONのリンクが見つかりませんでした。");
+        }
       } catch (caughtError) {
         if (caughtError instanceof DOMException && caughtError.name === "AbortError") return;
         setError("AlphaFold DBの情報を取得できませんでした。時間をおいて再度お試しください。");
@@ -72,9 +124,20 @@ export function AlphaFoldPrediction({ accession }: { accession: string }) {
           <div className="grid gap-2">
             {prediction.pdbUrl ? <FileLink href={prediction.pdbUrl} label="PDB形式ファイル" /> : null}
             {prediction.cifUrl ? <FileLink href={prediction.cifUrl} label="mmCIF形式ファイル" /> : null}
+            {prediction.paeDocUrl ? <FileLink href={prediction.paeDocUrl} label="PAE JSON" /> : null}
+            {prediction.paeImageUrl ? <FileLink href={prediction.paeImageUrl} label="PAE画像" /> : null}
           </div>
-          {prediction.pdbUrl ? <MolecularStructureViewer errorMessage="AlphaFold予測構造を3D表示できませんでした。構造ファイルのリンクから確認してください。" label={`${prediction.entryId ?? accession}・AlphaFold予測構造`} sourceUrl={prediction.pdbUrl} /> : null}
-          <p className="text-xs text-neutral-500">マウスまたはタッチ操作で回転、拡大・縮小できます。信頼度などの詳細はAlphaFold DBで確認してください。</p>
+          {prediction.pdbUrl ? (
+            pdbData ? (
+              <MolecularStructureViewer colorByPlddt errorMessage="AlphaFold予測構造を3D表示できませんでした。構造ファイルのリンクから確認してください。" label={`${prediction.entryId ?? accession}・pLDDT色分け`} sourceData={pdbData} />
+            ) : (
+              <MolecularStructureViewer errorMessage="AlphaFold予測構造を3D表示できませんでした。構造ファイルのリンクから確認してください。" label={`${prediction.entryId ?? accession}・AlphaFold予測構造`} sourceUrl={prediction.pdbUrl} />
+            )
+          ) : null}
+          <p className="text-xs text-neutral-500">マウスまたはタッチ操作で回転、拡大・縮小できます。pLDDT色分けは青ほど高信頼、黄から橙ほど低信頼を表します。</p>
+          <PlddtPanel message={confidenceMessage} stats={plddtStats} />
+          <PaePanel data={paeData} message={paeMessage} />
+          <MotionCard paeData={paeData} plddtStats={plddtStats} />
         </div>
       ) : null}
     </section>
@@ -83,4 +146,150 @@ export function AlphaFoldPrediction({ accession }: { accession: string }) {
 
 function FileLink({ href, label }: { href: string; label: string }) {
   return <div className="rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-xs"><p className="font-medium text-neutral-400">{label}</p><a className="mt-1 block break-all font-mono text-sky-200 transition hover:text-sky-100" href={href} rel="noreferrer" target="_blank">{href} ↗</a></div>;
+}
+
+function PlddtPanel({ message, stats }: { message: string; stats: PlddtStats | null }) {
+  return (
+    <section className="rounded-lg border border-neutral-800 bg-neutral-950 p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-base font-semibold text-white">pLDDT信頼度</h3>
+          <p className="mt-1 text-sm leading-6 text-neutral-400">pLDDTは、残基ごとの局所構造予測の信頼度です。高いほど、その周辺の形を信頼して見やすくなります。</p>
+        </div>
+        {stats ? (
+          <div className="rounded-md border border-sky-400/25 bg-sky-400/10 px-3 py-2 text-right">
+            <p className="text-xs text-sky-200">平均pLDDT</p>
+            <p className="font-mono text-2xl font-semibold text-white">{stats.average.toFixed(1)}</p>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="mt-4 grid gap-2 md:grid-cols-4">
+        {PLDDT_BANDS.map((band) => (
+          <div className="rounded-md border border-neutral-800 bg-neutral-900 p-3" key={band.key}>
+            <div className="flex items-center gap-2">
+              <span className={`h-3 w-3 rounded-full ${band.colorClass}`} />
+              <h4 className="text-sm font-semibold text-neutral-100">{band.label}</h4>
+            </div>
+            <p className="mt-1 font-mono text-xs text-neutral-400">{band.range}</p>
+            <p className="mt-2 text-xs leading-5 text-neutral-300">{band.description}</p>
+            {stats ? <p className="mt-2 text-xs text-neutral-500">{stats.bands[band.key]} 残基</p> : null}
+          </div>
+        ))}
+      </div>
+
+      {stats ? (
+        <div className="mt-4 grid gap-2 text-xs text-neutral-300 sm:grid-cols-3">
+          <Metric label="対象残基数" value={`${stats.count}`} />
+          <Metric label="最小pLDDT" value={stats.min.toFixed(1)} />
+          <Metric label="最大pLDDT" value={stats.max.toFixed(1)} />
+        </div>
+      ) : (
+        <p className="mt-4 rounded-md border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-sm text-amber-100">{message || "pLDDT情報を確認中です。"}</p>
+      )}
+    </section>
+  );
+}
+
+function PaePanel({ data, message }: { data: PaeData | null; message: string }) {
+  return (
+    <section className="rounded-lg border border-neutral-800 bg-neutral-950 p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-base font-semibold text-white">PAE</h3>
+          <p className="mt-1 text-sm leading-6 text-neutral-400">残基間・ドメイン間の相対配置の不確かさを見る指標です。</p>
+        </div>
+        {data?.maxPredictedAlignedError ? (
+          <div className="rounded-md border border-violet-400/25 bg-violet-400/10 px-3 py-2 text-right">
+            <p className="text-xs text-violet-200">最大PAE</p>
+            <p className="font-mono text-xl font-semibold text-white">{data.maxPredictedAlignedError.toFixed(2)} Å</p>
+          </div>
+        ) : null}
+      </div>
+
+      {data ? (
+        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
+          <PaeHeatmap data={data} />
+          <div className="rounded-md border border-neutral-800 bg-neutral-900 p-3 text-sm leading-6 text-neutral-300">
+            <p>低い値ほど、2つの残基やドメインの相対位置を信頼しやすいことを示します。</p>
+            <p className="mt-2 text-xs text-neutral-500">表示は大きな行列を学習用に縮約した簡易ヒートマップです。</p>
+            <div className="mt-3 grid gap-2 text-xs">
+              <Metric label="行列サイズ" value={`${data.matrix.length} x ${data.matrix[0]?.length ?? 0}`} />
+              <Metric label="表示方式" value="平均値で縮約" />
+            </div>
+          </div>
+        </div>
+      ) : (
+        <p className="mt-4 rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-neutral-300">{message || "PAE JSONを確認中です。"}</p>
+      )}
+    </section>
+  );
+}
+
+function PaeHeatmap({ data }: { data: PaeData }) {
+  const cells = downsampleMatrix(data.matrix, 24);
+  const maxValue = data.maxPredictedAlignedError ?? Math.max(...cells.values.map((cell) => cell.value), 1);
+
+  return (
+    <div className="overflow-hidden rounded-md border border-neutral-800 bg-neutral-900 p-3">
+      <div className="grid aspect-square w-full gap-px" style={{ gridTemplateColumns: `repeat(${cells.size}, minmax(0, 1fr))` }}>
+        {cells.values.map((cell) => (
+          <span
+            aria-label={`PAE ${cell.value.toFixed(1)} Å`}
+            className="min-h-2"
+            key={`${cell.row}-${cell.column}`}
+            style={{ backgroundColor: getPaeColor(cell.value, maxValue) }}
+            title={`PAE ${cell.value.toFixed(1)} Å`}
+          />
+        ))}
+      </div>
+      <div className="mt-2 flex items-center justify-between text-[11px] text-neutral-500">
+        <span>小さいPAE</span>
+        <span>大きいPAE</span>
+      </div>
+    </div>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return <div className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2"><p className="text-neutral-500">{label}</p><p className="mt-0.5 font-mono font-semibold text-neutral-100">{value}</p></div>;
+}
+
+function downsampleMatrix(matrix: number[][], targetSize: number) {
+  const size = Math.min(targetSize, matrix.length);
+  const values: Array<{ column: number; row: number; value: number }> = [];
+
+  for (let row = 0; row < size; row += 1) {
+    const rowStart = Math.floor((row / size) * matrix.length);
+    const rowEnd = Math.max(rowStart + 1, Math.floor(((row + 1) / size) * matrix.length));
+    for (let column = 0; column < size; column += 1) {
+      const columnStart = Math.floor((column / size) * (matrix[0]?.length ?? 0));
+      const columnEnd = Math.max(columnStart + 1, Math.floor(((column + 1) / size) * (matrix[0]?.length ?? 0)));
+      values.push({ column, row, value: averageMatrixBlock(matrix, rowStart, rowEnd, columnStart, columnEnd) });
+    }
+  }
+
+  return { size, values };
+}
+
+function averageMatrixBlock(matrix: number[][], rowStart: number, rowEnd: number, columnStart: number, columnEnd: number) {
+  let total = 0;
+  let count = 0;
+  for (let row = rowStart; row < rowEnd; row += 1) {
+    for (let column = columnStart; column < columnEnd; column += 1) {
+      const value = matrix[row]?.[column];
+      if (typeof value === "number" && Number.isFinite(value)) {
+        total += value;
+        count += 1;
+      }
+    }
+  }
+  return count === 0 ? 0 : total / count;
+}
+
+function getPaeColor(value: number, maxValue: number) {
+  const ratio = Math.max(0, Math.min(1, value / maxValue));
+  const hue = 205 - ratio * 165;
+  const lightness = 58 - ratio * 16;
+  return `hsl(${hue} 78% ${lightness}%)`;
 }

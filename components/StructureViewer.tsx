@@ -37,17 +37,6 @@ export function StructureViewer() {
 
   return (
     <div className="grid gap-4">
-      <section className="grid gap-4 rounded-2xl border border-neutral-800 bg-neutral-900/70 p-4 md:grid-cols-2">
-        <div>
-          <h2 className="font-semibold text-emerald-300">タンパク質の構造とは？</h2>
-          <p className="mt-2 text-sm leading-6 text-neutral-300">タンパク質は、アミノ酸配列が折りたたまれて立体構造を作ります。UniProtはタンパク質の配列や機能情報、AlphaFold DBはAIによる予測構造、PDBは実験で決定された構造を調べるためのデータベースです。</p>
-        </div>
-        <div>
-          <h2 className="font-semibold text-emerald-300">角度や向きを変えて見る理由</h2>
-          <p className="mt-2 text-sm leading-6 text-neutral-300">3D構造では、タンパク質を回転させたり、角度を変えたりして見ることで、表面の形、折りたたまれ方、溝やポケットの位置を確認できます。これは薬が結合しそうな場所や、タンパク質が他の分子と接触する部分を理解する手がかりになります。</p>
-        </div>
-      </section>
-
       <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-3 shadow-2xl shadow-black/30 sm:p-4">
         <h2 className="text-xl font-semibold text-white">3D構造ビューア</h2>
         <p className="mt-1 text-sm text-neutral-400">PDB IDを入力すると、実験で決定されたタンパク質構造を3Dで表示します。</p>
@@ -68,7 +57,7 @@ export function StructureViewer() {
       <StructureFileLoader />
 
       <section className="rounded-2xl border border-neutral-800 bg-neutral-900/70 p-4">
-        <h2 className="font-semibold text-white">UniProt / AlphaFold examples</h2>
+        <h2 className="font-semibold text-white">UniProt / AlphaFold の例</h2>
         <p className="mt-1 text-sm text-neutral-400">予測構造はAlphaFold DBで開きます。表示できない場合も、外部データベースで構造を確認できます。</p>
         <div className="mt-3 flex flex-wrap gap-2">{ALPHAFOLD_EXAMPLES.map((example) => <a key={example.id} className="rounded-md border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-xs transition hover:border-emerald-300 hover:bg-emerald-400/20" href={`https://alphafold.ebi.ac.uk/entry/${example.id}`} rel="noreferrer" target="_blank"><span className="font-mono font-semibold text-emerald-200">{example.id}</span><span className="ml-2 text-neutral-300">{example.name}</span></a>)}</div>
         <a className="mt-3 inline-block text-xs font-medium text-emerald-300 hover:text-emerald-200" href="https://www.rcsb.org/search" rel="noreferrer" target="_blank">PDB Searchを開く →</a>
