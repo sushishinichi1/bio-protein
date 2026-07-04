@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { MolecularStructureViewer } from "@/components/MolecularStructureViewer";
 import { MotionCard } from "@/components/MotionCard";
 import {
@@ -64,9 +64,7 @@ export function AlphaFoldPrediction({ accession }: { accession: string }) {
             const nextPlddtStats = parsePlddtFromPdb(nextPdbData);
             setPdbData(nextPdbData);
             setPlddtStats(nextPlddtStats);
-            if (!nextPlddtStats) {
-              setConfidenceMessage("pLDDTをPDBファイルから読み取れませんでした。");
-            }
+            if (!nextPlddtStats) setConfidenceMessage("pLDDTをPDBファイルから読み取れませんでした。");
           } catch (caughtError) {
             if (caughtError instanceof DOMException && caughtError.name === "AbortError") return;
             setConfidenceMessage("pLDDT情報を取得できませんでした。構造表示は通常色で続行します。");
@@ -108,33 +106,66 @@ export function AlphaFoldPrediction({ accession }: { accession: string }) {
   return (
     <section className="rounded-2xl border border-sky-400/20 bg-neutral-900/70 p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-300">AIによる予測構造</p><h2 className="mt-1 text-xl font-semibold text-white">AlphaFold予測構造</h2><p className="mt-1 max-w-3xl text-sm leading-6 text-neutral-400">UniProt IDに対応するAlphaFold DBのAI予測構造を表示します。これは実験で決定された構造ではなく、配列から予測された構造です。</p><p className="mt-1 text-xs text-neutral-500">検索中のUniProt ID：<span className="font-mono text-sky-200">{accession}</span></p></div>
-        <a className="rounded-md border border-sky-400/30 bg-sky-400/10 px-3 py-2 text-xs font-medium text-sky-100 transition hover:bg-sky-400/20" href={`https://alphafold.ebi.ac.uk/entry/${accession}`} rel="noreferrer" target="_blank">AlphaFold DBで開く</a>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-300">AlphaFoldPrediction</p>
+          <h2 className="mt-1 text-xl font-semibold text-white">AlphaFold予測構造</h2>
+          <p className="mt-1 max-w-3xl text-sm leading-6 text-neutral-400">
+            UniProt IDに対応するAlphaFold DBのAI予測構造を表示します。pLDDTとPAEは、予測の信頼度や相対配置の不確かさを読むための指標です。
+          </p>
+          <p className="mt-1 text-xs text-neutral-500">
+            検索中のUniProt ID: <span className="font-mono text-sky-200">{accession}</span>
+          </p>
+        </div>
+        <a
+          className="rounded-md border border-sky-400/30 bg-sky-400/10 px-3 py-2 text-xs font-medium text-sky-100 transition hover:bg-sky-400/20"
+          href={`https://alphafold.ebi.ac.uk/entry/${accession}`}
+          rel="noreferrer"
+          target="_blank"
+        >
+          AlphaFold DBで開く
+        </a>
       </div>
 
       <div className="mt-4 rounded-lg border border-sky-400/25 bg-sky-400/5 px-3 py-3 text-sm leading-6 text-sky-50">
         <p className="font-medium">これは実験構造ではなく、AlphaFold DBによるAI予測構造です。</p>
-        <p className="mt-1 text-neutral-300">PDB IDを指定して実験構造を見たい場合は、<Link className="font-medium text-emerald-300 underline decoration-emerald-400/40 underline-offset-2 transition hover:text-emerald-200" href="/structure">/structure ページ</Link>を使用してください。</p>
+        <p className="mt-1 text-neutral-300">
+          PDB IDを指定して実験構造を見る場合は{" "}
+          <Link className="font-medium text-emerald-300 underline decoration-emerald-400/40 underline-offset-2 transition hover:text-emerald-200" href="/structure">
+            /structure
+          </Link>{" "}
+          ページも利用できます。
+        </p>
       </div>
 
-      {isLoading ? <p className="mt-4 text-sm text-neutral-400">AlphaFold DBを確認中…</p> : null}
+      {isLoading ? <p className="mt-4 text-sm text-neutral-400">AlphaFold DBを確認中...</p> : null}
       {error ? <p className="mt-4 rounded-md border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-sm text-amber-100">{error}</p> : null}
       {prediction ? (
         <div className="mt-4 grid gap-3">
           <div className="grid gap-2">
-            {prediction.pdbUrl ? <FileLink href={prediction.pdbUrl} label="PDB形式ファイル" /> : null}
-            {prediction.cifUrl ? <FileLink href={prediction.cifUrl} label="mmCIF形式ファイル" /> : null}
+            {prediction.pdbUrl ? <FileLink href={prediction.pdbUrl} label="PDB file" /> : null}
+            {prediction.cifUrl ? <FileLink href={prediction.cifUrl} label="mmCIF file" /> : null}
             {prediction.paeDocUrl ? <FileLink href={prediction.paeDocUrl} label="PAE JSON" /> : null}
-            {prediction.paeImageUrl ? <FileLink href={prediction.paeImageUrl} label="PAE画像" /> : null}
+            {prediction.paeImageUrl ? <FileLink href={prediction.paeImageUrl} label="PAE image" /> : null}
           </div>
           {prediction.pdbUrl ? (
             pdbData ? (
-              <MolecularStructureViewer colorByPlddt errorMessage="AlphaFold予測構造を3D表示できませんでした。構造ファイルのリンクから確認してください。" label={`${prediction.entryId ?? accession}・pLDDT色分け`} sourceData={pdbData} />
+              <MolecularStructureViewer
+                colorByPlddt
+                errorMessage="AlphaFold予測構造を3D表示できませんでした。構造ファイルのリンクから確認してください。"
+                label={`${prediction.entryId ?? accession} / pLDDT colored`}
+                sourceData={pdbData}
+              />
             ) : (
-              <MolecularStructureViewer errorMessage="AlphaFold予測構造を3D表示できませんでした。構造ファイルのリンクから確認してください。" label={`${prediction.entryId ?? accession}・AlphaFold予測構造`} sourceUrl={prediction.pdbUrl} />
+              <MolecularStructureViewer
+                errorMessage="AlphaFold予測構造を3D表示できませんでした。構造ファイルのリンクから確認してください。"
+                label={`${prediction.entryId ?? accession} / AlphaFold prediction`}
+                sourceUrl={prediction.pdbUrl}
+              />
             )
           ) : null}
-          <p className="text-xs text-neutral-500">マウスまたはタッチ操作で回転、拡大・縮小できます。pLDDT色分けは青ほど高信頼、黄から橙ほど低信頼を表します。</p>
+          <p className="text-xs text-neutral-500">
+            マウスまたはタッチ操作で回転、拡大、縮小できます。pLDDT色分けは青ほど高信頼、橙ほど低信頼を表します。
+          </p>
           <PlddtPanel message={confidenceMessage} stats={plddtStats} />
           <PaePanel data={paeData} message={paeMessage} />
           <MotionCard paeData={paeData} plddtStats={plddtStats} />
@@ -145,7 +176,14 @@ export function AlphaFoldPrediction({ accession }: { accession: string }) {
 }
 
 function FileLink({ href, label }: { href: string; label: string }) {
-  return <div className="rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-xs"><p className="font-medium text-neutral-400">{label}</p><a className="mt-1 block break-all font-mono text-sky-200 transition hover:text-sky-100" href={href} rel="noreferrer" target="_blank">{href} ↗</a></div>;
+  return (
+    <div className="rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-xs">
+      <p className="font-medium text-neutral-400">{label}</p>
+      <a className="mt-1 block break-all font-mono text-sky-200 transition hover:text-sky-100" href={href} rel="noreferrer" target="_blank">
+        {href}
+      </a>
+    </div>
+  );
 }
 
 function PlddtPanel({ message, stats }: { message: string; stats: PlddtStats | null }) {
@@ -153,12 +191,14 @@ function PlddtPanel({ message, stats }: { message: string; stats: PlddtStats | n
     <section className="rounded-lg border border-neutral-800 bg-neutral-950 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-base font-semibold text-white">pLDDT信頼度</h3>
-          <p className="mt-1 text-sm leading-6 text-neutral-400">pLDDTは、残基ごとの局所構造予測の信頼度です。高いほど、その周辺の形を信頼して見やすくなります。</p>
+          <h3 className="text-base font-semibold text-white">pLDDT</h3>
+          <p className="mt-1 text-sm leading-6 text-neutral-400">
+            pLDDTは残基ごとの局所構造予測の信頼度です。高いほど、その周辺の形を信頼しやすくなります。
+          </p>
         </div>
         {stats ? (
           <div className="rounded-md border border-sky-400/25 bg-sky-400/10 px-3 py-2 text-right">
-            <p className="text-xs text-sky-200">平均pLDDT</p>
+            <p className="text-xs text-sky-200">Average pLDDT</p>
             <p className="font-mono text-2xl font-semibold text-white">{stats.average.toFixed(1)}</p>
           </div>
         ) : null}
@@ -173,19 +213,21 @@ function PlddtPanel({ message, stats }: { message: string; stats: PlddtStats | n
             </div>
             <p className="mt-1 font-mono text-xs text-neutral-400">{band.range}</p>
             <p className="mt-2 text-xs leading-5 text-neutral-300">{band.description}</p>
-            {stats ? <p className="mt-2 text-xs text-neutral-500">{stats.bands[band.key]} 残基</p> : null}
+            {stats ? <p className="mt-2 text-xs text-neutral-500">{stats.bands[band.key]} residues</p> : null}
           </div>
         ))}
       </div>
 
       {stats ? (
         <div className="mt-4 grid gap-2 text-xs text-neutral-300 sm:grid-cols-3">
-          <Metric label="対象残基数" value={`${stats.count}`} />
-          <Metric label="最小pLDDT" value={stats.min.toFixed(1)} />
-          <Metric label="最大pLDDT" value={stats.max.toFixed(1)} />
+          <Metric label="Residues" value={`${stats.count}`} />
+          <Metric label="Min pLDDT" value={stats.min.toFixed(1)} />
+          <Metric label="Max pLDDT" value={stats.max.toFixed(1)} />
         </div>
       ) : (
-        <p className="mt-4 rounded-md border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-sm text-amber-100">{message || "pLDDT情報を確認中です。"}</p>
+        <p className="mt-4 rounded-md border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-sm text-amber-100">
+          {message || "pLDDT情報を確認中です。"}
+        </p>
       )}
     </section>
   );
@@ -197,12 +239,14 @@ function PaePanel({ data, message }: { data: PaeData | null; message: string }) 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-base font-semibold text-white">PAE</h3>
-          <p className="mt-1 text-sm leading-6 text-neutral-400">残基間・ドメイン間の相対配置の不確かさを見る指標です。</p>
+          <p className="mt-1 text-sm leading-6 text-neutral-400">
+            Predicted Aligned Errorは、残基間やドメイン間の相対配置の不確かさを見る指標です。
+          </p>
         </div>
         {data?.maxPredictedAlignedError ? (
           <div className="rounded-md border border-violet-400/25 bg-violet-400/10 px-3 py-2 text-right">
-            <p className="text-xs text-violet-200">最大PAE</p>
-            <p className="font-mono text-xl font-semibold text-white">{data.maxPredictedAlignedError.toFixed(2)} Å</p>
+            <p className="text-xs text-violet-200">Max PAE</p>
+            <p className="font-mono text-xl font-semibold text-white">{data.maxPredictedAlignedError.toFixed(2)} A</p>
           </div>
         ) : null}
       </div>
@@ -214,13 +258,15 @@ function PaePanel({ data, message }: { data: PaeData | null; message: string }) 
             <p>低い値ほど、2つの残基やドメインの相対位置を信頼しやすいことを示します。</p>
             <p className="mt-2 text-xs text-neutral-500">表示は大きな行列を学習用に縮約した簡易ヒートマップです。</p>
             <div className="mt-3 grid gap-2 text-xs">
-              <Metric label="行列サイズ" value={`${data.matrix.length} x ${data.matrix[0]?.length ?? 0}`} />
-              <Metric label="表示方式" value="平均値で縮約" />
+              <Metric label="Matrix size" value={`${data.matrix.length} x ${data.matrix[0]?.length ?? 0}`} />
+              <Metric label="Display" value="Downsampled average" />
             </div>
           </div>
         </div>
       ) : (
-        <p className="mt-4 rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-neutral-300">{message || "PAE JSONを確認中です。"}</p>
+        <p className="mt-4 rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-neutral-300">
+          {message || "PAE JSONを確認中です。"}
+        </p>
       )}
     </section>
   );
@@ -235,24 +281,29 @@ function PaeHeatmap({ data }: { data: PaeData }) {
       <div className="grid aspect-square w-full gap-px" style={{ gridTemplateColumns: `repeat(${cells.size}, minmax(0, 1fr))` }}>
         {cells.values.map((cell) => (
           <span
-            aria-label={`PAE ${cell.value.toFixed(1)} Å`}
+            aria-label={`PAE ${cell.value.toFixed(1)} A`}
             className="min-h-2"
             key={`${cell.row}-${cell.column}`}
             style={{ backgroundColor: getPaeColor(cell.value, maxValue) }}
-            title={`PAE ${cell.value.toFixed(1)} Å`}
+            title={`PAE ${cell.value.toFixed(1)} A`}
           />
         ))}
       </div>
       <div className="mt-2 flex items-center justify-between text-[11px] text-neutral-500">
-        <span>小さいPAE</span>
-        <span>大きいPAE</span>
+        <span>Low PAE</span>
+        <span>High PAE</span>
       </div>
     </div>
   );
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
-  return <div className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2"><p className="text-neutral-500">{label}</p><p className="mt-0.5 font-mono font-semibold text-neutral-100">{value}</p></div>;
+  return (
+    <div className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2">
+      <p className="text-neutral-500">{label}</p>
+      <p className="mt-0.5 font-mono font-semibold text-neutral-100">{value}</p>
+    </div>
+  );
 }
 
 function downsampleMatrix(matrix: number[][], targetSize: number) {

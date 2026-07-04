@@ -3,7 +3,8 @@ import Link from "next/link";
 const NAV_ITEMS = [
   { href: "/", label: "Main" },
   { href: "/terms", label: "Terms / Glossary" },
-  { href: "/uniprot", label: "UniProt Search" },
+  { href: "/uniprot", label: "UniProt" },
+  { href: "/protein-explorer", label: "Protein Explorer" },
   { href: "/prediction", label: "Prediction" },
   { href: "/structure", label: "Structure Viewer" },
   { href: "/about", label: "About" },

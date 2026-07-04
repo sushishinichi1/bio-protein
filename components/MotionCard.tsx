@@ -19,10 +19,10 @@ const LEVEL_STYLES: Record<MotionLevel, string> = {
 };
 
 const LEVEL_LABELS: Record<MotionLevel, string> = {
-  high: "動きの手がかりが多め",
-  low: "比較的安定",
-  medium: "一部に動きの手がかり",
-  unknown: "判定保留",
+  high: "Flexible signal: high",
+  low: "Stable signal",
+  medium: "Flexible signal: medium",
+  unknown: "Pending",
 };
 
 export function MotionCard({ paeData, plddtStats }: MotionCardProps) {
@@ -34,10 +34,10 @@ export function MotionCard({ paeData, plddtStats }: MotionCardProps) {
     <section className="rounded-lg border border-fuchsia-400/20 bg-neutral-950 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-fuchsia-300">Motion Card v1</p>
-          <h3 className="mt-1 text-base font-semibold text-white">動きそうな領域の手がかり</h3>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-fuchsia-300">Motion Card</p>
+          <h3 className="mt-1 text-base font-semibold text-white">動きやすそうな領域の手がかり</h3>
           <p className="mt-1 text-sm leading-6 text-neutral-400">
-            AlphaFold confidenceから、柔らかそうな領域やドメイン間で動きそうな領域を学習用に要約します。
+            pLDDTとPAEから、柔らかそうなループやドメイン配置の不確かさを学習用に要約します。
           </p>
         </div>
         <span className={`rounded-md border px-3 py-2 text-xs font-semibold ${LEVEL_STYLES[overallLevel]}`}>
@@ -46,16 +46,16 @@ export function MotionCard({ paeData, plddtStats }: MotionCardProps) {
       </div>
 
       <div className="mt-4 grid gap-3 lg:grid-cols-3">
-        <Panel title="低pLDDT領域">
+        <Panel title="Low pLDDT regions">
           {plddtSummary ? (
             <>
               <div className="grid gap-2 text-xs">
-                <Metric label="pLDDT 70未満" value={`${plddtSummary.lowConfidenceCount} 残基`} />
-                <Metric label="pLDDT 50未満" value={`${plddtSummary.veryLowConfidenceCount} 残基`} />
-                <Metric label="低pLDDT割合" value={`${formatPercent(plddtSummary.lowConfidenceRatio)}`} />
+                <Metric label="pLDDT < 70" value={`${plddtSummary.lowConfidenceCount} residues`} />
+                <Metric label="pLDDT < 50" value={`${plddtSummary.veryLowConfidenceCount} residues`} />
+                <Metric label="Low-confidence ratio" value={formatPercent(plddtSummary.lowConfidenceRatio)} />
               </div>
               <p className="mt-3 text-sm leading-6 text-neutral-300">
-                低pLDDT領域は、柔軟なloopや構造が定まりにくい領域の手がかりになります。
+                低いpLDDTの領域は、柔らかいループや構造が定まりにくい領域の候補になります。
               </p>
             </>
           ) : (
@@ -63,16 +63,16 @@ export function MotionCard({ paeData, plddtStats }: MotionCardProps) {
           )}
         </Panel>
 
-        <Panel title="PAEから見た不確かさ">
+        <Panel title="PAE uncertainty">
           {paeSummary ? (
             <>
               <div className="grid gap-2 text-xs">
-                <Metric label="平均PAE" value={`${paeSummary.averagePae.toFixed(1)} Å`} />
-                <Metric label="高PAEセル割合" value={formatPercent(paeSummary.highPaeRatio)} />
-                <Metric label="高PAEセル数" value={`${paeSummary.highPaeCellCount} / ${paeSummary.totalCellCount}`} />
+                <Metric label="Average PAE" value={`${paeSummary.averagePae.toFixed(1)} A`} />
+                <Metric label="High PAE ratio" value={formatPercent(paeSummary.highPaeRatio)} />
+                <Metric label="High PAE cells" value={`${paeSummary.highPaeCellCount} / ${paeSummary.totalCellCount}`} />
               </div>
               <p className="mt-3 text-sm leading-6 text-neutral-300">
-                PAEが高い領域は、残基間・ドメイン間の相対配置が不確かで、複数状態や可動性の手がかりになることがあります。
+                PAEが高い組み合わせは、相対配置が不確かなドメインや複数状態の手がかりになります。
               </p>
             </>
           ) : (
@@ -86,7 +86,7 @@ export function MotionCard({ paeData, plddtStats }: MotionCardProps) {
             <p>{paeSummary?.summary ?? "PAEによるドメイン配置の要約は未取得です。"}</p>
           </div>
           <p className="mt-3 rounded-md border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-xs leading-5 text-amber-100">
-            これはAlphaFold confidenceから見た学習用の推定であり、実際の分子運動を直接シミュレーションしたものではありません。
+            これはAlphaFold confidenceから見た学習用の推定であり、実験的な運動解析ではありません。
           </p>
         </Panel>
       </div>

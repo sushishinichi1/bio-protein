@@ -11,7 +11,7 @@ export type UniProtEntry = {
 
 const functionTranslationMap: Record<string, string> = {
   "Involved in oxygen transport from the lung to the various peripheral tissues":
-    "肺から全身の末梢組織へ酸素を運ぶ働きに関与する。",
+    "肺から全身の末梢組織へ酸素を運ぶ働きに関与します。",
 };
 
 type UniProtApiResponse = {

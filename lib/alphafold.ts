@@ -53,31 +53,31 @@ export type PaeMotionSummary = {
 export const PLDDT_BANDS: PlddtBand[] = [
   {
     colorClass: "bg-blue-500",
-    description: "局所構造をかなり信頼して見られる範囲です。",
+    description: "Local structure is usually reliable.",
     key: "high",
-    label: "高信頼",
-    range: "90以上",
+    label: "Very high",
+    range: "90+",
   },
   {
     colorClass: "bg-sky-300",
-    description: "おおむね信頼できますが、細部は確認が必要です。",
+    description: "Generally confident, but fine details still need care.",
     key: "medium",
-    label: "中信頼",
+    label: "Confident",
     range: "70-90",
   },
   {
     colorClass: "bg-yellow-300",
-    description: "形の解釈には注意が必要です。",
+    description: "Interpret the local shape cautiously.",
     key: "low",
-    label: "低信頼",
+    label: "Low",
     range: "50-70",
   },
   {
     colorClass: "bg-orange-500",
-    description: "柔軟領域や不確かな領域として扱います。",
+    description: "Often flexible, disordered, or uncertain.",
     key: "veryLow",
-    label: "非常に低信頼",
-    range: "50未満",
+    label: "Very low",
+    range: "<50",
   },
 ];
 
@@ -174,8 +174,8 @@ export function summarizePlddtMotion(stats: PlddtStats): PlddtMotionSummary {
     lowConfidenceRatio,
     summary:
       level === "high" || level === "medium"
-        ? "柔軟なloopや未構造領域が含まれる可能性があります。"
-        : "全体として局所構造は安定して見えます。",
+        ? "Low-confidence regions may indicate flexible loops or unresolved local structure."
+        : "Local structure looks relatively stable overall.",
     veryLowConfidenceCount,
     veryLowConfidenceRatio,
   };
@@ -207,8 +207,8 @@ export function summarizePaeMotion(data: PaeData): PaeMotionSummary {
     level,
     summary:
       level === "high" || level === "medium"
-        ? "ドメイン同士の向きが不確かな可能性があります。"
-        : "全体の相対配置は比較的安定して見えます。",
+        ? "Relative domain placement may be uncertain, which can point to alternate conformations."
+        : "Relative residue/domain placement looks comparatively stable.",
     totalCellCount,
   };
 }
