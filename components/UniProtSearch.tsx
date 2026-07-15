@@ -54,14 +54,14 @@ export function UniProtSearch({ initialAccession = "P69905", mode = "basic" }: U
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-      <div className="grid content-start gap-3">
-        <section className="rounded-lg border border-neutral-800 bg-neutral-900/70 p-4 shadow-2xl shadow-black/30">
+    <div className="grid gap-3 lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="grid content-start gap-2">
+        <section className="rounded-lg border border-neutral-800 bg-neutral-900/70 p-3 shadow-2xl shadow-black/30">
           <p className="text-sm leading-6 text-neutral-300">
             UniProt accessionを入力すると、タンパク質の基本情報と配列を取得します。
             <span className="ml-1 font-mono text-emerald-300">P69905</span> のようなIDを試せます。
           </p>
-          <form className="mt-4" onSubmit={handleSubmit}>
+          <form className="mt-3" onSubmit={handleSubmit}>
             <label className="text-xs font-medium text-neutral-300" htmlFor="uniprot-id">
               UniProt accession
             </label>
@@ -83,7 +83,7 @@ export function UniProtSearch({ initialAccession = "P69905", mode = "basic" }: U
               </button>
             </div>
           </form>
-          <div className="mt-4">
+          <div className="mt-3">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-400">入力例</h2>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {EXAMPLES.map((example) => (
@@ -127,7 +127,7 @@ export function UniProtSearch({ initialAccession = "P69905", mode = "basic" }: U
       ) : (
         <article className="h-full rounded-lg border border-neutral-800 bg-neutral-900 p-3">
           <h2 className="mb-2 text-sm font-semibold text-neutral-100">配列</h2>
-          <div className="flex min-h-[420px] items-center justify-center rounded-md border border-neutral-800 bg-neutral-950 p-3 text-center text-sm text-neutral-500">
+          <div className="flex min-h-48 items-center justify-center rounded-md border border-neutral-800 bg-neutral-950 p-3 text-center text-sm text-neutral-500">
             検索すると、ここにアミノ酸配列が表示されます。
           </div>
         </article>

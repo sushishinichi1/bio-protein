@@ -1,68 +1,46 @@
-# Bio Protein Card v16
+# Bio Protein Card
 
-Bio Protein Card is a learning and visualization web app for exploring how DNA sequences relate to RNA and proteins. DNA / FASTA input can be formatted and analyzed for GC content, RNA transcription, codon translation, protein sequence, ORFs, reading frames, and amino acid information.
+Bio Protein Card は、DNA / FASTA 配列の基礎学習から、UniProt、AlphaFold、PDB 構造可視化までを同じ Next.js アプリ内で試せる学習用 Web アプリです。
 
-## Demo URL
-
-Coming soon. Add the deployed URL here.
-
-## Screenshots
-
-Coming soon. Suggested screenshots: Main sequence analysis, UniProt Search, Structure Viewer, and About.
-
-## Main Features
-
-- DNA / FASTA input and sample presets
-- DNA formatting and GC content calculation
-- RNA transcription and codon translation
-- Protein sequence, ORF, reading frame, and amino acid displays
-- Terms / Glossary for beginners
-- UniProt REST API integration
-- Interactive PDB 3D Structure Viewer
-- External links to UniProt, AlphaFold DB, and PDB Search
-- About page with learning goals and safety guidance
+配列が RNA やタンパク質へ変換される流れを確認し、その後に実在タンパク質の基本情報、AI 予測構造、pLDDT / PAE の見方、既知 PDB 構造の探索へ進める構成になっています。
 
 ## Pages
 
-- `/` — DNA / FASTA sequence analysis
-- `/terms` — Terms / Glossary
-- `/uniprot` — UniProt / ユニプロット protein search
-- `/structure` — PDB 3D Structure Viewer and AlphaFold DB links
-- `/about` — Project purpose, technology, API, learning goals, and disclaimer
+| Path | 役割 |
+| --- | --- |
+| `/` | DNA / FASTA 配列ラボ。GC含量、RNA転写、コドン翻訳、ORF、reading frame、アミノ酸情報を確認します。 |
+| `/uniprot` | UniProt accession から基本情報、タンパク質配列、外部リンクを軽く確認します。 |
+| `/protein-explorer` | AlphaFold / pLDDT / PAE / Motion / Binder をまとめて探索する深掘りページです。 |
+| `/structure` | PDB ID またはローカル構造ファイルを使う 3D 構造ビューアです。 |
+| `/prediction` | 外部予測モデル向けの入力プレビューと比較メモを表示します。 |
+| `/terms` | DNA、FASTA、ORF、UniProt、AlphaFold などの用語集です。 |
+| `/about` | アプリの目的、使い方、注意事項を説明します。 |
 
-## Beginner Input Examples
+## Main Features
 
-### UniProt Search
-
-- `P69905` — Human hemoglobin alpha
-- `P68871` — Human hemoglobin beta
-- `P01308` — Human insulin
-- `P04637` — p53 tumor suppressor protein
-- `P0DTC2` — SARS-CoV-2 spike protein
-- `Q9BYF1` — ACE2 receptor
-
-### Structure Viewer
-
-PDB examples:
-
-- `1CRN` — Crambin
-- `4HHB` — Hemoglobin
-- `6VSB` — SARS-CoV-2 spike protein
-
-UniProt / AlphaFold DB examples:
-
-- `P69905` — Hemoglobin alpha
-- `P01308` — Insulin
-- `P0DTC2` — SARS-CoV-2 spike protein
+- DNA / FASTA 入力とサンプル配列
+- DNA 整形、GC含量、RNA転写、コドン翻訳
+- タンパク質配列、ORF、reading frame、アミノ酸頻度の表示
+- UniProt REST API からの基本情報取得
+- UniProt 配列のプレビュー、全文表示、FASTA コピー
+- AlphaFold DB の予測構造表示
+- pLDDT の平均、最小、最大、残基数、信頼度帯の説明
+- PAE の summary とヒートマップ表示
+- Motion Card による柔らかそうな領域の学習用要約
+- Binder Card による関連 PDB 構造、複合体、結合相手の手がかり表示
+- 3Dmol.js を使った PDB / AlphaFold 構造のインタラクティブ 3D 表示
+- PDB ID 入力とローカル構造ファイル読み込み
 
 ## Tech Stack
 
-- Next.js
-- React
+- Next.js 16 App Router
+- React 19
 - TypeScript
 - Tailwind CSS
 - 3Dmol.js
 - UniProt REST API
+- AlphaFold DB API
+- RCSB PDB API
 
 ## Getting Started
 
@@ -73,26 +51,39 @@ npm run dev
 
 Open `http://localhost:3000`.
 
-## Disclaimer
+Useful checks:
 
-This app is for learning and visualization purposes only. It is not intended for genetic testing, clinical diagnosis, medical decision-making, or production-grade biological analysis. Please do not enter personal genetic data or clinical data.
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-## 日本語
+## Example Inputs
 
-Bio Protein Card は、DNA配列がRNAやタンパク質へ変換される流れを可視化する学習用Webアプリです。DNA / FASTA配列を入力すると、配列の整形、GC含量、RNA転写、コドン翻訳、タンパク質配列、ORF情報などを確認できます。
+UniProt examples:
 
-`/about` では、アプリの目的、できること、使用技術、UniProt REST API、このアプリで学べること、今後の予定を紹介しています。
+- `P69905` - Human hemoglobin alpha
+- `P68871` - Human hemoglobin beta
+- `P01308` - Human insulin
+- `P04637` - p53 tumor suppressor protein
+- `P0DTC2` - SARS-CoV-2 spike protein
+- `Q9BYF1` - ACE2 receptor
 
-UniProt Searchには `P69905`、`P68871`、`P01308`、`P04637`、`P0DTC2`、`Q9BYF1` の入力例があります。Structure ViewerにはPDB IDの `1CRN`、`4HHB`、`6VSB` と、AlphaFold DBで確認できる `P69905`、`P01308`、`P0DTC2` の例があります。
+PDB examples:
 
-### 注意事項
+- `1CRN` - Crambin
+- `4HHB` - Hemoglobin
+- `6VSB` - SARS-CoV-2 spike protein
 
-このアプリは学習・可視化目的のツールです。遺伝子検査、医療診断、臨床判断、正式な研究解析を目的としたものではありません。個人の遺伝情報や医療データは入力しないでください。
+## Notes And Safety
 
-## Roadmap / 今後の予定
+This app is for learning and visualization only.
 
-- Structure Viewer enhancements
-- Stronger PDB / AlphaFold DB integration
-- Improved 3D structure controls
-- Reading frame display improvements
-- More guided learning cards
+- It is not a medical diagnosis tool.
+- It is not intended for clinical decision-making.
+- It is not a substitute for formal research-grade bioinformatics, structural biology, molecular dynamics, or experimental validation.
+- Do not enter personal genome data, patient data, clinical data, private samples, or unpublished research sequences.
+- Public example accessions and public PDB / AlphaFold records are the intended inputs.
+
+AlphaFold, pLDDT, PAE, Motion Card, and Binder Card are presented as educational explanations. They help users learn how prediction confidence, relative domain uncertainty, possible flexible regions, and known PDB associations can be inspected. They are not experimental proof, molecular dynamics simulation, binding validation, affinity prediction, clinical evidence, or a formal research conclusion.

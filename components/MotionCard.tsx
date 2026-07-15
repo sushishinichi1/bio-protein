@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import {
   summarizePaeMotion,
   summarizePlddtMotion,
@@ -26,70 +29,86 @@ const LEVEL_LABELS: Record<MotionLevel, string> = {
 };
 
 export function MotionCard({ paeData, plddtStats }: MotionCardProps) {
+  const [isOpen, setIsOpen] = useState(false);
   const plddtSummary = plddtStats ? summarizePlddtMotion(plddtStats) : null;
   const paeSummary = paeData ? summarizePaeMotion(paeData) : null;
   const overallLevel = getOverallLevel(plddtSummary?.level, paeSummary?.level);
 
   return (
-    <section className="rounded-lg border border-fuchsia-400/20 bg-neutral-950 p-4">
+    <section className="rounded-lg border border-fuchsia-400/20 bg-neutral-950 p-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-fuchsia-300">Motion Card</p>
           <h3 className="mt-1 text-base font-semibold text-white">動きやすそうな領域の手がかり</h3>
-          <p className="mt-1 text-sm leading-6 text-neutral-400">
-            pLDDTとPAEから、柔らかそうなループやドメイン配置の不確かさを学習用に要約します。
-          </p>
+          <p className="mt-1 text-sm leading-6 text-neutral-400">pLDDTとPAEから柔らかそうな領域を短く要約します。</p>
         </div>
         <span className={`rounded-md border px-3 py-2 text-xs font-semibold ${LEVEL_STYLES[overallLevel]}`}>
           {LEVEL_LABELS[overallLevel]}
         </span>
       </div>
 
-      <div className="mt-4 grid gap-3 lg:grid-cols-3">
-        <Panel title="Low pLDDT regions">
-          {plddtSummary ? (
-            <>
-              <div className="grid gap-2 text-xs">
-                <Metric label="pLDDT < 70" value={`${plddtSummary.lowConfidenceCount} residues`} />
-                <Metric label="pLDDT < 50" value={`${plddtSummary.veryLowConfidenceCount} residues`} />
-                <Metric label="Low-confidence ratio" value={formatPercent(plddtSummary.lowConfidenceRatio)} />
-              </div>
-              <p className="mt-3 text-sm leading-6 text-neutral-300">
-                低いpLDDTの領域は、柔らかいループや構造が定まりにくい領域の候補になります。
-              </p>
-            </>
-          ) : (
-            <EmptyText>pLDDT情報を取得できた場合に表示します。</EmptyText>
-          )}
-        </Panel>
-
-        <Panel title="PAE uncertainty">
-          {paeSummary ? (
-            <>
-              <div className="grid gap-2 text-xs">
-                <Metric label="Average PAE" value={`${paeSummary.averagePae.toFixed(1)} A`} />
-                <Metric label="High PAE ratio" value={formatPercent(paeSummary.highPaeRatio)} />
-                <Metric label="High PAE cells" value={`${paeSummary.highPaeCellCount} / ${paeSummary.totalCellCount}`} />
-              </div>
-              <p className="mt-3 text-sm leading-6 text-neutral-300">
-                PAEが高い組み合わせは、相対配置が不確かなドメインや複数状態の手がかりになります。
-              </p>
-            </>
-          ) : (
-            <EmptyText>PAE JSONを取得できた場合に表示します。</EmptyText>
-          )}
-        </Panel>
-
-        <Panel title="Motion Summary">
-          <div className="grid gap-2 text-sm leading-6 text-neutral-300">
-            <p>{plddtSummary?.summary ?? "pLDDTによる局所構造の要約は未取得です。"}</p>
-            <p>{paeSummary?.summary ?? "PAEによるドメイン配置の要約は未取得です。"}</p>
-          </div>
-          <p className="mt-3 rounded-md border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-xs leading-5 text-amber-100">
-            これはAlphaFold confidenceから見た学習用の推定であり、実験的な運動解析ではありません。
-          </p>
-        </Panel>
+      <div className="mt-3 grid gap-2 text-xs sm:grid-cols-3">
+        <Metric label="pLDDT < 70" value={plddtSummary ? `${plddtSummary.lowConfidenceCount}` : "-"} />
+        <Metric label="Low pLDDT ratio" value={plddtSummary ? formatPercent(plddtSummary.lowConfidenceRatio) : "-"} />
+        <Metric label="High PAE ratio" value={paeSummary ? formatPercent(paeSummary.highPaeRatio) : "-"} />
       </div>
+
+      <div className="mt-3 grid gap-2 text-sm leading-6 text-neutral-300">
+        <p>{plddtSummary?.summary ?? "pLDDTによる局所構造の要約は未取得です。"}</p>
+        <p>{paeSummary?.summary ?? "PAEによるドメイン配置の要約は未取得です。"}</p>
+      </div>
+
+      <button
+        className="mt-3 rounded-md border border-neutral-700 bg-neutral-900 px-2.5 py-1.5 text-xs font-medium text-neutral-200 transition hover:border-fuchsia-400/60 hover:text-fuchsia-100"
+        onClick={() => setIsOpen((current) => !current)}
+        type="button"
+      >
+        {isOpen ? "Motion詳細を閉じる" : "Motion詳細を表示"}
+      </button>
+
+      {isOpen ? (
+        <div className="mt-3 grid gap-3 lg:grid-cols-3">
+          <Panel title="Low pLDDT regions">
+            {plddtSummary ? (
+              <>
+                <div className="grid gap-2 text-xs">
+                  <Metric label="pLDDT < 70" value={`${plddtSummary.lowConfidenceCount} residues`} />
+                  <Metric label="pLDDT < 50" value={`${plddtSummary.veryLowConfidenceCount} residues`} />
+                  <Metric label="Low-confidence ratio" value={formatPercent(plddtSummary.lowConfidenceRatio)} />
+                </div>
+                <p className="mt-3 text-sm leading-6 text-neutral-300">
+                  低いpLDDTの領域は、柔らかいループや構造が定まりにくい領域の候補になります。
+                </p>
+              </>
+            ) : (
+              <EmptyText>pLDDT情報を取得できた場合に表示します。</EmptyText>
+            )}
+          </Panel>
+
+          <Panel title="PAE uncertainty">
+            {paeSummary ? (
+              <>
+                <div className="grid gap-2 text-xs">
+                  <Metric label="Average PAE" value={`${paeSummary.averagePae.toFixed(1)} A`} />
+                  <Metric label="High PAE cells" value={`${paeSummary.highPaeCellCount} / ${paeSummary.totalCellCount}`} />
+                  <Metric label="High PAE ratio" value={formatPercent(paeSummary.highPaeRatio)} />
+                </div>
+                <p className="mt-3 text-sm leading-6 text-neutral-300">
+                  PAEが高い組み合わせは、相対配置が不確かなドメインや複数状態の手がかりになります。
+                </p>
+              </>
+            ) : (
+              <EmptyText>PAE JSONを取得できた場合に表示します。</EmptyText>
+            )}
+          </Panel>
+
+          <Panel title="Caution">
+            <p className="rounded-md border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-xs leading-5 text-amber-100">
+              これはAlphaFold confidenceから見た学習用の推定であり、実験的な運動解析ではありません。
+            </p>
+          </Panel>
+        </div>
+      ) : null}
     </section>
   );
 }

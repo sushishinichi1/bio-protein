@@ -3,20 +3,39 @@
 import { useEffect, useRef, useState } from "react";
 import type { GLViewer } from "3dmol";
 
+type ViewerSize = "compact" | "default" | "large";
+
 type BaseProps = {
   colorByPlddt?: boolean;
   errorMessage: string;
   format?: "pdb" | "cif";
   label: string;
   onLoadingChange?: (isLoading: boolean) => void;
+  size?: ViewerSize;
 };
 
-type Props = BaseProps & (
-  | { sourceData: string; sourceUrl?: never }
-  | { sourceData?: never; sourceUrl: string }
-);
+type Props = BaseProps &
+  (
+    | { sourceData: string; sourceUrl?: never }
+    | { sourceData?: never; sourceUrl: string }
+  );
 
-export function MolecularStructureViewer({ colorByPlddt = false, errorMessage, format = "pdb", label, onLoadingChange, sourceData, sourceUrl }: Props) {
+const SIZE_CLASSES: Record<ViewerSize, string> = {
+  compact: "h-[380px] min-h-[320px]",
+  default: "h-[500px] min-h-[360px]",
+  large: "h-[620px] min-h-[420px]",
+};
+
+export function MolecularStructureViewer({
+  colorByPlddt = false,
+  errorMessage,
+  format = "pdb",
+  label,
+  onLoadingChange,
+  size = "default",
+  sourceData,
+  sourceUrl,
+}: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<GLViewer | null>(null);
   const requestIdRef = useRef(0);
@@ -83,17 +102,34 @@ export function MolecularStructureViewer({ colorByPlddt = false, errorMessage, f
     };
   }, [colorByPlddt, errorMessage, format, onLoadingChange, sourceData, sourceUrl]);
 
-  useEffect(() => () => {
-    viewerRef.current?.clear();
-    viewerRef.current = null;
-    containerRef.current?.replaceChildren();
-  }, []);
+  useEffect(() => {
+    const viewer = viewerRef.current as (GLViewer & { resize?: () => void }) | null;
+    viewer?.resize?.();
+    viewer?.render();
+  }, [size]);
+
+  useEffect(
+    () => () => {
+      viewerRef.current?.clear();
+      viewerRef.current = null;
+      containerRef.current?.replaceChildren();
+    },
+    [],
+  );
 
   return (
-    <div className="relative h-[500px] min-h-[360px] overflow-hidden rounded-md border border-neutral-800 bg-neutral-950">
+    <div className={`relative overflow-hidden rounded-md border border-neutral-800 bg-neutral-950 ${SIZE_CLASSES[size]}`}>
       <div className="absolute inset-0" ref={containerRef} />
-      {isLoading ? <p className="pointer-events-none absolute inset-0 grid place-items-center bg-neutral-950/50 text-sm text-neutral-400">構造データを読み込み中…</p> : null}
-      {error ? <p className="pointer-events-none absolute inset-x-3 bottom-3 rounded-md border border-red-400/25 bg-neutral-950/90 px-3 py-2 text-xs text-red-200 sm:text-sm">{error}</p> : null}
+      {isLoading ? (
+        <p className="pointer-events-none absolute inset-0 grid place-items-center bg-neutral-950/50 text-sm text-neutral-400">
+          構造データを読み込み中...
+        </p>
+      ) : null}
+      {error ? (
+        <p className="pointer-events-none absolute inset-x-3 bottom-3 rounded-md border border-red-400/25 bg-neutral-950/90 px-3 py-2 text-xs text-red-200 sm:text-sm">
+          {error}
+        </p>
+      ) : null}
       {!error ? <p className="pointer-events-none absolute left-3 top-3 rounded bg-neutral-950/80 px-2 py-1 text-xs text-neutral-300">{label}</p> : null}
     </div>
   );
